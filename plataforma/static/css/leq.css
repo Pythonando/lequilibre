@@ -802,3 +802,37 @@ h1, h2, h3, h4, .serif { font-variation-settings: 'opsz' 72, 'SOFT' 50; letter-s
 h1 em, h2 em, h3 em { font-style: italic; }
 p, li, .txt { line-height: 1.65; }
 .article .body p { font-size: 18px; line-height: 1.75; color: #27302c; }
+
+/* ------------------------------------------------ quiz no celular */
+@media (max-width: 760px) {
+  .stage { padding: 0; min-height: 100dvh; overflow-x: hidden; }
+  .sheet { width: 100%; border-radius: 0; overflow: visible; min-height: 100dvh; display: flex; flex-direction: column; }
+  .sheet .etapa.ativa { flex: 1; }
+  .sheet-head { padding: 16px 18px; gap: 12px; position: sticky; top: 0; z-index: 5; background: var(--paper); }
+  .sheet-head .logo-stack .tagline, .sheet-head .logo-stack .word { display: none; }
+  .sheet-head .progress { gap: 12px; flex: 1; justify-content: center; }
+  .sheet-head .bars span { width: 34px; }
+  .sheet-body { padding: 26px 18px 30px; }
+  .sheet-title { margin-bottom: 26px; }
+  .sheet-title h1 { font-size: 34px; }
+  .q-label { font-size: 20px; }
+  .chips { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+  .chips.multi { grid-template-columns: 1fr; }
+  .chip { padding: 13px 10px; font-size: 15px; }
+  .matrix-row .chips .chip { padding: 11px 4px; font-size: 14px; }
+  .sheet-foot { position: sticky; bottom: 0; z-index: 5; padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); gap: 10px; box-shadow: 0 -8px 24px rgba(17,24,22,.06); }
+  .sheet-foot > .flex { gap: 6px; flex-shrink: 0; }
+  .sheet-foot .privacy { display: none; }
+  .sheet-foot #voltar { padding: 12px; font-size: 0; gap: 0; }
+  .sheet-foot #voltar .ico-svg { width: 20px; height: 20px; }
+  .sheet-foot #exemplo { padding: 10px 8px; font-size: 11px; letter-spacing: .04em; white-space: normal; text-align: left; line-height: 1.2; max-width: 92px; }
+  .sheet-foot #avancar { flex: 1; padding: 15px 12px; font-size: 12px; letter-spacing: .06em; white-space: normal; text-align: center; min-width: 0; }
+  body:has(.stage) .demo-bar { bottom: 92px; }
+}
+@media (max-width: 760px) {
+  .sheet-head .word { display: none; }
+  .sheet-head .step-label { font-size: 12px; letter-spacing: .04em; }
+  .sheet-head .bars span { width: 22px; }
+  .chips.scale { grid-template-columns: repeat(5, 1fr); }
+  .scale .chip { padding: 12px 0; }
+}
