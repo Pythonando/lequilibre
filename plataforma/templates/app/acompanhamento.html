@@ -1,0 +1,48 @@
+{% extends 'app/base_app.html' %}{% load static leq %}
+{% block title %}Acompanhamento · L’Équilibre{% endblock %}{% block crumb %}Acompanhamento IA{% endblock %}
+{% block page %}
+<div class="page-head"><div><div class="eyebrow rule" style="color:var(--teal-deep)">Check-in do ciclo {{ historico|length|add:1 }}</div><h1 class="mt-2">Como você está <em>se sentindo</em>?</h1><p>Conte como foi o último mês com o kit. A IA compara suas respostas com as necessidades da sua avaliação e prepara a composição do próximo kit.</p></div></div>
+
+<div class="grid" style="grid-template-columns:1.6fr 1fr;align-items:start">
+  <form method="post" class="card" id="fb-form">
+    {% csrf_token %}
+    {% for q in perguntas %}
+    <div class="fb-q">
+      <div class="t">{{ q.texto }}</div>
+      <div class="chips">{% for o in q.opcoes %}<label class="chip"><input type="radio" name="{{ q.id }}" value="{{ o }}" required>{{ o }}</label>{% endfor %}</div>
+    </div>
+    {% endfor %}
+    <div class="mt-3"><label class="label">Quer contar mais alguma coisa?</label><textarea class="textarea" name="comentario" placeholder="Ex.: Estou dormindo melhor, mas ainda acordo com calor de madrugada…"></textarea></div>
+    <div class="flex between items-center mt-4 wrap gap-2">
+      <div class="flex gap-1">
+        <button type="button" class="btn btn-ghost btn-sm" style="color:var(--teal-deep)" data-ex="pos">Exemplo positivo</button>
+        <button type="button" class="btn btn-ghost btn-sm" style="color:var(--warn)" data-ex="neg">Exemplo negativo</button>
+      </div>
+      <button class="btn btn-dark"><svg class="ico-svg"><use href="#i-spark"/></svg>Analisar meu kit</button>
+    </div>
+  </form>
+
+  <aside>
+    <div class="panel">
+      <div class="upper muted">Seu kit atual</div>
+      <div class="mini-kit mt-2">{% for p in produtos %}{% produto_visual p %}{% endfor %}</div>
+      {% if avaliacao %}<div class="upper muted mt-3">Necessidades da avaliação</div><div class="need-tags mt-2">{% for n in avaliacao.necessidades %}<span class="tag teal">{{ n }}</span>{% endfor %}</div>{% endif %}
+    </div>
+    <div class="panel mt-3">
+      <div class="panel-head"><h3>Análises anteriores</h3></div>
+      {% for f in historico %}
+      <a href="{% url 'feedback' f.pk %}" class="list-item"><span class="date-box"><b>{{ f.nota }}</b><small>nota</small></span><div class="grow"><strong>Ciclo {{ f.ciclo }}</strong><span class="small muted">{{ f.criado_em|date:"d/m/Y" }}</span></div><span class="tag {% if f.resultado == 'positivo' %}ok{% else %}warn{% endif %}">{{ f.get_resultado_display }}</span></a>
+      {% empty %}<p class="small muted">Este será seu primeiro check-in.</p>{% endfor %}
+    </div>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const ex = {
+  pos: {geral: 'Muito melhor', energia: 'Melhorou', sono: 'Melhorou', humor: 'Melhorou', articulacoes: 'Igual', regularidade: 'Todos os dias', efeitos: 'Nenhum'},
+  neg: {geral: 'Igual', energia: 'Igual', sono: 'Piorou', humor: 'Igual', articulacoes: 'Igual', regularidade: 'Esqueci com frequência', efeitos: 'Desconforto gástrico leve'},
+};
+document.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => Object.entries(ex[b.dataset.ex]).forEach(([k, v]) => { const i = document.querySelector(`input[name="${k}"][value="${v}"]`); if (i) i.checked = true; }));
+</script>
+{% endblock %}

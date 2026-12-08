@@ -1,0 +1,101 @@
+{% extends 'app/base_app.html' %}{% load static leq %}
+{% block title %}Início · L’Équilibre{% endblock %}
+{% block page %}
+<section class="welcome" style="background-image:url('{% static 'img/hero-paris.jpg' %}');background-position:right 25%">
+  <div>
+    <div class="eyebrow teal">{% now "l, d \d\e F" %}</div>
+    <h1 class="mt-2">Olá, <em>{{ perfil.primeiro_nome }}</em>.</h1>
+    <p>{% if perfil.plano == 2 %}Seu acompanhamento especializado está ativo. Veja suas próximas consultas e orientações da equipe.{% else %}Seu kit está a caminho e sua comunidade te espera. Que tal contar como foi sua semana?{% endif %}</p>
+    <div class="flex gap-2 mt-3 wrap">
+      {% if perfil.plano == 2 %}<a href="{% url 'consultas' %}" class="btn btn-teal btn-sm">Agendar consulta <svg class="ico-svg"><use href="#i-arrow"/></svg></a>{% endif %}
+      <a href="{% url 'acompanhamento' %}" class="btn {% if perfil.plano == 2 %}btn-outline-teal{% else %}btn-teal{% endif %} btn-sm">Analisar meu kit <svg class="ico-svg"><use href="#i-spark"/></svg></a>
+    </div>
+  </div>
+  <div class="wstats">
+    <div><strong>{{ avaliacao.indice_bem_estar|default:"—" }}</strong><span>índice de bem-estar</span></div>
+    <div><strong>{{ perfil.user.pedidos.count }}</strong><span>kits recebidos</span></div>
+    <div><strong>{{ perfil.user.posts.count }}</strong><span>publicações</span></div>
+  </div>
+</section>
+
+<div class="dash-grid">
+  {% if perfil.plano == 2 %}
+  <div class="panel span-7">
+    <div class="panel-head"><div><div class="eyebrow">Acompanhamento</div><h3>Próximas consultas</h3></div><a class="panel-link" href="{% url 'consultas' %}">Agendar <svg class="ico-svg" style="width:14px"><use href="#i-arrow"/></svg></a></div>
+    <div class="list">
+      {% for c in consultas %}
+      <div class="list-item"><div class="date-box"><b>{{ c.data_hora|date:"d" }}</b><small>{{ c.data_hora|date:"M" }}</small></div>
+        <div class="grow"><strong>{{ c.profissional.nome }}</strong><span class="small muted">{{ c.profissional.especialidade }} · {{ c.data_hora|date:"H:i" }} · {{ c.get_modalidade_display }}</span></div>
+        {% if c.modalidade == 'video' %}<span class="tag teal"><svg class="ico-svg" style="width:14px"><use href="#i-video"/></svg>Online</span>{% endif %}</div>
+      {% empty %}<div class="empty"><h4>Nenhuma consulta marcada</h4><a class="link" href="{% url 'consultas' %}">Agende com um especialista</a></div>{% endfor %}
+    </div>
+  </div>
+  <div class="panel span-5">
+    <div class="panel-head"><div><div class="eyebrow">Da sua equipe</div><h3>Orientações recentes</h3></div><a class="panel-link" href="{% url 'registros' %}">Ver todas</a></div>
+    {% for r in registros %}
+    <div class="list-item"><span class="av" style="width:42px;height:42px;background:rgba(127,216,211,.18);color:var(--teal-deep)"><svg class="ico-svg"><use href="#i-file"/></svg></span><div class="grow"><strong>{{ r.titulo }}</strong><span class="small muted">{{ r.profissional.nome }} · {{ r.data|date:"d/m" }}</span></div></div>
+    {% empty %}<p class="muted small">Sem registros ainda.</p>{% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="panel span-5">
+    <div class="panel-head"><div><div class="eyebrow">Sua suplementação atual</div><h3>Meu kit</h3></div><a class="panel-link" href="{% url 'kit' %}">Abrir <svg class="ico-svg" style="width:14px"><use href="#i-arrow"/></svg></a></div>
+    <div class="photo-tile" style="aspect-ratio:16/9"><img src="{% static 'img/produto-caixa.jpg' %}" alt=""><span class="cap-txt">{% for p in produtos %}{{ p.nome }}{% if not forloop.last %} + {% endif %}{% endfor %}</span></div>
+    {% if pedido %}
+    <div class="flex between items-center mt-3"><span class="small"><b style="font-weight:500">Pedido {{ pedido.numero }}</b> · ciclo {{ pedido.ciclo }}</span><span class="tag {% if pedido.status == 'entregue' %}ok{% else %}teal{% endif %}">{{ pedido.get_status_display }}</span></div>
+    <p class="small muted mt-1">Entrega prevista: {{ pedido.data_entrega|date:"d/m/Y" }} · {{ pedido.janela }}</p>
+    <a href="{% url 'pedido' pedido.pk %}" class="btn btn-line btn-sm mt-3">Acompanhar entrega</a>
+    {% else %}
+    <p class="small muted mt-3">Seu primeiro kit está pronto para ser enviado. Escolha o endereço e a melhor data.</p>
+    <a href="{% url 'kit_entrega' %}" class="btn btn-dark btn-sm mt-3">Agendar entrega <svg class="ico-svg"><use href="#i-arrow"/></svg></a>
+    {% endif %}
+  </div>
+
+  <div class="panel span-7">
+    <div class="panel-head"><div><div class="eyebrow">Seu acompanhamento</div><h3>Como você está?</h3></div><a class="panel-link" href="{% url 'acompanhamento' %}">Responder</a></div>
+    {% if feedback %}
+    <div class="flex gap-3 items-center">
+      <div class="gauge" style="width:120px;height:120px"><svg width="120" height="120" viewBox="0 0 150 150"><circle cx="75" cy="75" r="64" fill="none" stroke="#e2dcd1" stroke-width="7"/><circle cx="75" cy="75" r="64" fill="none" stroke="#2c7f7a" stroke-width="7" stroke-linecap="round" stroke-dasharray="402" stroke-dashoffset="402" class="g-arc" data-v="{{ feedback.nota }}"/></svg><div class="v"><div><strong style="font-size:36px">{{ feedback.nota }}</strong><small>Ciclo {{ feedback.ciclo }}</small></div></div></div>
+      <div style="flex:1"><span class="tag {% if feedback.resultado == 'positivo' %}ok{% else %}warn{% endif %}">{{ feedback.get_resultado_display }}</span><p class="mt-2" style="font-size:15px">{{ feedback.resumo|truncatechars:170 }}</p><a class="link small mt-2" style="display:inline-block" href="{% url 'feedback' feedback.pk %}">Ver análise completa</a></div>
+    </div>
+    {% else %}
+    <p class="muted">Depois de alguns dias usando seu kit, conte como está se sentindo. A IA compara com sua avaliação inicial e ajusta o próximo kit.</p>
+    <a href="{% url 'acompanhamento' %}" class="btn btn-dark btn-sm mt-3" style="align-self:flex-start">Fazer meu primeiro check-in</a>
+    {% endif %}
+    {% if avaliacao %}<div class="need-tags mt-4">{% for n in avaliacao.necessidades %}<span class="tag teal">{{ n }}</span>{% endfor %}</div>{% endif %}
+  </div>
+
+  <div class="panel span-8">
+    <div class="panel-head"><div><div class="eyebrow">Sua comunidade</div><h3>Acontecendo agora</h3></div><a class="panel-link" href="{% url 'comunidade' %}">Ver tudo <svg class="ico-svg" style="width:14px"><use href="#i-arrow"/></svg></a></div>
+    {% for p in posts %}
+    <a href="{% url 'comunidade' %}#post-{{ p.pk }}" class="list-item">
+      {% avatar p.autor.perfil 44 %}
+      <div class="grow"><strong>{{ p.autor.perfil.nome }} <span class="type-badge {{ p.tipo }}" style="margin-left:6px">{{ p.get_tipo_display }}</span></strong><span class="small muted" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.texto }}</span></div>
+      <span class="small muted" style="white-space:nowrap">♥ {{ p.n_curtidas }} · {{ p.n_coment }} 💬</span>
+      {% if p.imagem %}<img class="thumb" src="{{ p.imagem.url }}" alt="">{% elif p.imagem_depois %}<img class="thumb" src="{{ p.imagem_depois.url }}" alt="">{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+
+  <div class="panel span-4">
+    <div class="panel-head"><div><div class="eyebrow">Sua assinatura</div><h3>{{ perfil.get_plano_display }}</h3></div></div>
+    <div class="kv">
+      <div><span>Plano</span><strong>Plano {{ perfil.plano }}</strong></div>
+      <div><span>Mensalidade</span><strong>R$ {{ perfil.valor_mensal|brl }}</strong></div>
+      <div><span>Membro desde</span><strong>{{ perfil.assinatura_inicio|date:"d/m/Y" }}</strong></div>
+      <div><span>Status</span><strong style="color:var(--ok)">Ativa</strong></div>
+    </div>
+    <a href="{% url 'assinatura' %}" class="btn btn-line btn-sm mt-3">Gerenciar</a>
+  </div>
+
+  <div class="panel span-12">
+    <div class="panel-head"><div><div class="eyebrow">Conteúdos exclusivos</div><h3>Selecionados para você</h3></div><a class="panel-link" href="{% url 'conteudos' %}">Biblioteca <svg class="ico-svg" style="width:14px"><use href="#i-arrow"/></svg></a></div>
+    <div class="lib-grid">
+      {% for c in conteudos %}
+      <a href="{% url 'conteudo' c.slug %}" class="lib-card"><div class="img">{% if c.imagem %}<img src="{{ c.imagem.url }}" alt="">{% endif %}<div class="fmt"><span>{{ c.get_formato_display }}</span><span>{{ c.duracao }}</span></div></div><h3 style="font-size:22px">{{ c.titulo }}</h3><p class="small">{{ c.get_categoria_display }} · {{ c.autor }}</p></a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script>document.querySelectorAll('.g-arc').forEach(a => { a.style.transition = 'stroke-dashoffset 1.4s ease'; a.style.strokeDashoffset = 402; setTimeout(() => a.style.strokeDashoffset = 402 - 402 * a.dataset.v / 100, 200); });</script>{% endblock %}

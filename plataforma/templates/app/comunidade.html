@@ -1,0 +1,101 @@
+{% extends 'app/base_app.html' %}{% load static leq %}
+{% block title %}Comunidade · L’Équilibre{% endblock %}{% block crumb %}Comunidade{% endblock %}
+{% block page %}
+<div class="page-head">
+  <div><div class="eyebrow rule" style="color:var(--teal-deep)">Comunidade exclusiva</div><h1 class="mt-2">Juntas, <em>em equilíbrio</em>.</h1><p>Compartilhe sua jornada, celebre conquistas, mostre seu antes e depois e apoie outras mulheres.</p></div>
+  <div class="hero-proof" style="color:var(--muted)"><div class="avatars">{% for a in ativas %}<img src="{{ a.avatar.url }}" alt="" style="border-color:var(--ivory)">{% endfor %}</div><span><b style="color:var(--ink);font-weight:500">{{ total_membros }}</b> membros</span></div>
+</div>
+
+<div class="feed-layout">
+  <div>
+    <form class="composer" method="post" action="{% url 'publicar' %}" enctype="multipart/form-data" id="composer">
+      {% csrf_token %}
+      <div class="composer-top">{% avatar perfil 46 %}<textarea name="texto" placeholder="Como você está se sentindo hoje, {{ perfil.primeiro_nome }}?" required></textarea></div>
+      <div class="composer-types mt-1">
+        {% for k, nome in tipos %}<label class="composer-type"><input type="radio" name="tipo" value="{{ k }}" {% if forloop.first %}checked{% endif %}>{{ nome }}</label>{% endfor %}
+      </div>
+      <div class="upload-pair hide" id="ba-fields">
+        <label class="drop"><input type="file" name="imagem_antes" accept="image/*" data-preview><span class="lbl tag">Antes</span><span><svg class="ico-svg" style="margin:0 auto 6px"><use href="#i-image"/></svg>Foto de antes</span></label>
+        <label class="drop"><input type="file" name="imagem_depois" accept="image/*" data-preview><span class="lbl tag teal">Depois</span><span><svg class="ico-svg" style="margin:0 auto 6px"><use href="#i-image"/></svg>Foto de depois</span></label>
+        <input class="input" name="legenda_antes" placeholder="Legenda (ex.: Março)">
+        <input class="input" name="legenda_depois" placeholder="Legenda (ex.: Agosto)">
+      </div>
+      <div class="preview-one hide" id="prev-one"></div>
+      <div class="composer-foot">
+        <label class="upload" id="up-one"><input type="file" name="imagem" accept="image/*" data-preview="#prev-one"><svg class="ico-svg" style="width:17px"><use href="#i-image"/></svg>Adicionar foto</label>
+        <span class="xs muted" style="flex:1">Seja gentil · não compartilhe prescrições</span>
+        <button class="btn btn-dark btn-sm">Publicar <svg class="ico-svg"><use href="#i-send"/></svg></button>
+      </div>
+    </form>
+
+    <div class="filters">
+      <a href="{% url 'comunidade' %}" class="{% if not tipo %}on{% endif %}">Tudo</a>
+      {% for k, nome in tipos %}<a href="?tipo={{ k }}" class="{% if tipo == k %}on{% endif %}">{{ nome }}</a>{% endfor %}
+    </div>
+
+    {% for p in posts %}
+    <article class="post" id="post-{{ p.pk }}">
+      <div class="post-head">
+        {% avatar p.autor.perfil 46 %}
+        <div class="grow"><strong>{{ p.autor.perfil.nome }}</strong><div class="meta">{% if p.autor.perfil.idade %}{{ p.autor.perfil.idade }} anos · {% endif %}{{ p.autor.perfil.cidade }} · {{ p.criado_em|tempo }}</div></div>
+        <span class="type-badge {{ p.tipo }}">{{ p.get_tipo_display }}</span>
+        {% if p.autor == user %}<form method="post" action="{% url 'excluir_post' p.pk %}" onsubmit="return confirm('Excluir esta publicação?')">{% csrf_token %}<button class="act" title="Excluir"><svg class="ico-svg"><use href="#i-trash"/></svg></button></form>{% endif %}
+      </div>
+      <div class="post-body">{{ p.texto }}</div>
+      {% if p.tipo == 'antes_depois' and p.imagem_antes and p.imagem_depois %}
+      <div class="ba">
+        <figure><img src="{{ p.imagem_antes.url }}" alt="antes" loading="lazy"><figcaption>{{ p.legenda_antes|default:"Antes" }}</figcaption></figure>
+        <figure><img src="{{ p.imagem_depois.url }}" alt="depois" loading="lazy"><figcaption>{{ p.legenda_depois|default:"Depois" }}</figcaption></figure>
+      </div>
+      {% elif p.imagem %}<img class="post-img" src="{{ p.imagem.url }}" alt="" loading="lazy">{% endif %}
+      <div class="post-actions">
+        <form method="post" action="{% url 'curtir_post' p.pk %}" data-like>{% csrf_token %}<button class="act {% if p|curtiu:user %}on{% endif %}"><svg class="ico-svg"><use href="#i-heart"/></svg><span data-n>{{ p.curtidas.all|length }}</span></button></form>
+        <button class="act" type="button" data-toggle-comments><svg class="ico-svg"><use href="#i-comment"/></svg>{{ p.comentarios.all|length }} comentários</button>
+        <button class="act" type="button" style="margin-left:auto" onclick="navigator.clipboard?.writeText(location.origin+location.pathname+'#post-{{ p.pk }}');this.querySelector('span').textContent='Link copiado'"><svg class="ico-svg"><use href="#i-share"/></svg><span>Compartilhar</span></button>
+      </div>
+      <div class="comments {% if not p.comentarios.all %}hide{% endif %}">
+        {% for c in p.comentarios|raizes %}
+          {% include 'componentes/comentario.html' %}
+          {% if c.respostas.all %}<div class="replies">{% for c in c.respostas.all %}{% include 'componentes/comentario.html' %}{% endfor %}</div>{% endif %}
+        {% endfor %}
+        <div class="reply-to"><span>Respondendo a <b></b></span><button type="button" class="act" style="padding:2px 6px" data-cancel-reply>cancelar</button></div>
+        <form class="reply-form" method="post" action="{% url 'comentar' p.pk %}">
+          {% csrf_token %}<input type="hidden" name="parent" value=""><input type="hidden" name="tipo" value="{{ tipo }}">
+          {% avatar perfil 34 %}<input name="texto" placeholder="Escreva um comentário…" autocomplete="off" required>
+          <button title="Enviar"><svg class="ico-svg" style="width:16px"><use href="#i-send"/></svg></button>
+        </form>
+      </div>
+    </article>
+    {% empty %}
+    <div class="empty"><h4>Nada por aqui ainda</h4><p>Seja a primeira a compartilhar.</p></div>
+    {% endfor %}
+  </div>
+
+  <aside style="position:sticky;top:100px">
+    <div class="aside-card" style="padding:0;overflow:hidden"><img src="{% static 'img/comunidade.jpg' %}" alt="" style="aspect-ratio:16/9;object-fit:cover;width:100%"><div style="padding:22px 24px"><h4>Encontro do mês</h4><p class="small muted">Roda de conversa online: “Sono na menopausa”, com a Dra. Helena Duarte.</p><p class="small mt-2"><b style="font-weight:500">Quinta, 19h</b> · 128 confirmadas</p><button class="btn btn-line btn-sm mt-3 btn-block" onclick="this.textContent='Presença confirmada ✓';this.disabled=true">Confirmar presença</button></div></div>
+    <div class="aside-card">
+      <h4>Mais ativas</h4>
+      {% for a in ativas %}<div class="list-item" style="padding:10px 0">{% avatar a 38 %}<div class="grow"><strong style="font-size:14.5px">{{ a.nome }}</strong><span class="xs muted">{{ a.n }} publicações</span></div></div>{% endfor %}
+    </div>
+    <div class="aside-card">
+      <h4>Nosso combinado</h4>
+      <ul class="rules">
+        <li><svg class="ico-svg" style="width:18px;color:var(--teal-deep)"><use href="#i-heart"/></svg>Acolha: toda experiência é válida.</li>
+        <li><svg class="ico-svg" style="width:18px;color:var(--teal-deep)"><use href="#i-shield"/></svg>Não recomende medicamentos ou doses.</li>
+        <li><svg class="ico-svg" style="width:18px;color:var(--teal-deep)"><use href="#i-lock"/></svg>O que é dito aqui, fica aqui.</li>
+      </ul>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll('#composer input[name=tipo]').forEach(r => r.addEventListener('change', () => {
+  const ba = r.value === 'antes_depois';
+  document.getElementById('ba-fields').classList.toggle('hide', !ba);
+  document.getElementById('up-one').classList.toggle('hide', ba);
+  if (ba) document.getElementById('prev-one').classList.add('hide');
+}));
+if (location.hash) { const el = document.querySelector(location.hash); if (el) { el.querySelector('.comments')?.classList.remove('hide'); el.style.boxShadow = '0 0 0 2px var(--teal-2)'; setTimeout(() => el.style.boxShadow = '', 1800); } }
+</script>
+{% endblock %}

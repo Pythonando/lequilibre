@@ -1,0 +1,12 @@
+{% load leq %}
+<div class="comment">
+  {% avatar c.autor.perfil 34 %}
+  <div style="min-width:0">
+    <div class="bubble"><strong>{{ c.autor.perfil.nome }}</strong>{{ c.texto }}</div>
+    <div class="c-actions">
+      <span>{{ c.criado_em|tempo }}</span>
+      <form method="post" action="{% url 'curtir_comentario' c.pk %}" data-like style="display:inline">{% csrf_token %}<button class="{% if c|curtiu:user %}on{% endif %}">Curtir · <span data-n>{{ c.curtidas.all|length }}</span></button></form>
+      <button type="button" data-reply="{{ c.pk }}" data-nome="{{ c.autor.perfil.primeiro_nome }}">Responder</button>
+    </div>
+  </div>
+</div>

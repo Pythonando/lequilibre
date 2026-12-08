@@ -1,0 +1,21 @@
+{% extends 'app/base_app.html' %}{% load static leq %}
+{% block title %}Pedido {{ p.numero }} · L’Équilibre{% endblock %}{% block crumb %}Pedido {{ p.numero }}{% endblock %}
+{% block page %}
+<div class="page-head"><div><a href="{% url 'kit' %}" class="small muted">← Meu kit</a><h1 class="mt-2">Pedido <em>{{ p.numero }}</em></h1><p>Ciclo {{ p.ciclo }} · criado em {{ p.criado_em|date:"d/m/Y \à\s H:i" }}</p></div>
+  <form method="post" action="{% url 'pedido_avancar' p.pk %}">{% csrf_token %}<button class="btn btn-line btn-sm" title="Simula a atualização da transportadora"><svg class="ico-svg"><use href="#i-refresh"/></svg>Simular atualização</button></form>
+</div>
+<div class="panel">
+  <div class="panel-head"><div><div class="eyebrow">Status da entrega</div><h3>{{ p.get_status_display }}</h3></div><span class="tag">Rastreio {{ p.rastreio }}</span></div>
+  <div class="timeline">
+    <span class="bar-fill" style="width:{% widthratio p.etapa 3 75 %}%"></span>
+    {% for s, nome in status %}<div class="t {% if forloop.counter0 < p.etapa %}done{% elif forloop.counter0 == p.etapa %}{% if p.status == 'entregue' %}done{% else %}now{% endif %}{% endif %}"><i></i>{{ nome }}</div>{% endfor %}
+  </div>
+</div>
+<div class="grid g2 mt-3">
+  <div class="panel"><div class="panel-head"><h3>Entrega</h3><svg class="ico-svg" style="color:var(--teal-deep)"><use href="#i-truck"/></svg></div>
+    <div class="kv"><div><span>Data</span><strong>{{ p.data_entrega|date:"l, d/m/Y" }}</strong></div><div><span>Período</span><strong>{{ p.janela }}</strong></div><div><span>Endereço</span><strong style="max-width:65%">{{ p.endereco }}</strong></div></div></div>
+  <div class="panel"><div class="panel-head"><h3>Itens</h3><svg class="ico-svg" style="color:var(--teal-deep)"><use href="#i-box"/></svg></div>
+    <div class="flex gap-3 items-center"><div class="photo-tile" style="width:150px;aspect-ratio:1;flex-shrink:0"><img src="{% static 'img/produto-trio.jpg' %}" alt=""></div>
+    <div class="kv" style="flex:1">{% for pr in p.produtos.all %}<div><span>{{ pr.nome }}</span><strong>{{ pr.apresentacao }}</strong></div>{% endfor %}</div></div></div>
+</div>
+{% endblock %}

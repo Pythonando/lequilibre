@@ -1,0 +1,77 @@
+{% extends 'base.html' %}{% load static leq %}
+{% block title %}Planos · L’Équilibre{% endblock %}
+{% block body %}
+{% include 'componentes/nav.html' with variante='light' %}
+<section class="section" style="padding-top:80px">
+  <div class="container">
+    <div class="section-head center" style="text-align:center;margin-bottom:56px">
+      <div class="eyebrow rule center" style="color:var(--teal-deep)">Planos</div>
+      <h2>Escolha como quer <em>ser cuidada</em>.</h2>
+      {% if av %}<p>Com base na sua avaliação, recomendamos o <b style="color:var(--ink);font-weight:500">Plano {{ av.plano_recomendado }}</b>. Você pode escolher o recomendado ou optar pelo outro.</p>{% else %}<p>Ainda não fez sua avaliação? <a class="link" href="{% url 'avaliacao' %}">Comece por aqui</a> e descubra o plano ideal.</p>{% endif %}
+    </div>
+    <div class="plans">
+      <form class="plan {% if av.plano_recomendado == 1 %}recomendado{% endif %}" id="plano-1" action="{% url 'pagamento' %}" method="get">
+        <input type="hidden" name="plano" value="1">
+        {% if av.plano_recomendado == 1 %}<span class="ribbon"><svg class="ico-svg" style="width:13px;height:13px"><use href="#i-spark"/></svg>Recomendado para você</span>{% endif %}
+        <span class="num">Plano 1</span>
+        <h3>Suplementação personalizada</h3>
+        <p class="muted">Para quem quer cuidar da saúde hormonal com suplementação de qualidade e acompanhamento inteligente.</p>
+        <div class="photo-tile mt-3" style="aspect-ratio:16/8"><img src="{% static 'img/produto-caixa.jpg' %}" alt=""></div>
+        <div class="price"><span class="cur">R$</span><strong id="p1-val">149</strong><span>/mês</span></div>
+        <p class="small muted" id="p1-desc">no contrato anual · total de R$ 1.788</p>
+        <div class="periods">
+          {% for p in periodos %}
+          <label class="period"><input type="radio" name="periodo" value="{{ p.meses }}" data-v="{{ p.valor }}" data-n="{{ p.nome }}" {% if p.meses == 12 %}checked{% endif %}>{% if p.meses == 12 %}<span class="p-off">-35%</span>{% endif %}<div class="p-name">{{ p.nome }}</div><div class="p-val">R$ {{ p.valor|brl }}</div></label>
+          {% endfor %}
+        </div>
+        <ul class="feat">
+          <li><svg class="ico-svg"><use href="#i-check"/></svg>Kit de suplementação selecionado de acordo com suas necessidades</li>
+          <li><svg class="ico-svg"><use href="#i-check"/></svg>Acompanhamento mensal por inteligência artificial</li>
+          <li><svg class="ico-svg"><use href="#i-check"/></svg>Acesso à comunidade exclusiva</li>
+          <li><svg class="ico-svg"><use href="#i-check"/></svg>Acesso a conteúdos exclusivos</li>
+          <li><svg class="ico-svg"><use href="#i-check"/></svg>Reavalie e personalize sua suplementação todo mês</li>
+        </ul>
+        <button class="btn btn-dark btn-block">Escolher Plano 1 <svg class="ico-svg"><use href="#i-arrow"/></svg></button>
+      </form>
+
+      <form class="plan dark {% if av.plano_recomendado == 2 %}recomendado{% endif %}" id="plano-2" action="{% url 'pagamento' %}" method="get">
+        <input type="hidden" name="plano" value="2">
+        {% if av.plano_recomendado == 2 %}<span class="ribbon"><svg class="ico-svg" style="width:13px;height:13px"><use href="#i-spark"/></svg>Recomendado para você</span>{% endif %}
+        <span class="num">Plano 2</span>
+        <h3>Acompanhamento especializado</h3>
+        <p class="muted">Atendimento mais próximo e individualizado, com médicos e especialistas em saúde da mulher.</p>
+        <ul class="feat" style="flex:0;margin-bottom:10px">
+          <li><svg class="ico-svg"><use href="#i-check"/></svg>Atendimento próximo e individualizado</li>
+          <li><svg class="ico-svg"><use href="#i-check"/></svg>Possibilidade de acompanhamento médico</li>
+          <li><svg class="ico-svg"><use href="#i-check"/></svg>Avaliação de necessidades hormonais e tratamentos específicos</li>
+          <li><svg class="ico-svg"><use href="#i-check"/></svg>Avaliação para terapia hormonal e GLP-1, quando houver indicação médica</li>
+          <li><svg class="ico-svg"><use href="#i-check"/></svg>Comunidade e conteúdos exclusivos inclusos</li>
+        </ul>
+        <div class="upper mt-3" style="color:rgba(255,255,255,.55)">Monte seu acompanhamento</div>
+        <div class="services">
+          {% for s in servicos %}
+          <label class="service"><input type="checkbox" name="servicos" value="{{ s.id }}" data-v="{{ s.valor }}" {% if s.id in 'medica,hormonal' %}checked{% endif %}><span><strong>{{ s.nome }}</strong><small>{{ s.desc }}</small></span><span class="v">+{{ s.valor|brl }}</span></label>
+          {% endfor %}
+        </div>
+        <div class="price"><span class="cur">R$</span><strong id="p2-val">—</strong><span>/mês</span></div>
+        <p class="small muted">Base de acompanhamento R$ {{ base2|brl }} + serviços escolhidos</p>
+        <button class="btn btn-teal btn-block mt-3">Escolher Plano 2 <svg class="ico-svg"><use href="#i-arrow"/></svg></button>
+      </form>
+    </div>
+    <p class="center small muted mt-4">Demonstração · nenhum valor é cobrado. Cancele quando quiser nos planos mensais.</p>
+  </div>
+</section>
+{% include 'componentes/footer.html' %}
+{% endblock %}
+{% block scripts %}
+<script>
+const fmt = v => Number(v).toLocaleString('pt-BR', {maximumFractionDigits: 0});
+const p1 = () => { const r = document.querySelector('#plano-1 input[name=periodo]:checked'); const m = +r.value, v = +r.dataset.v;
+  document.getElementById('p1-val').textContent = fmt(v);
+  document.getElementById('p1-desc').textContent = m === 1 ? 'no plano mensal, sem fidelidade' : `no plano ${r.dataset.n.toLowerCase()} · total de R$ ${fmt(v * m)}`; };
+const p2 = () => { let t = {{ base2 }}; document.querySelectorAll('#plano-2 input[name=servicos]:checked').forEach(c => t += +c.dataset.v); document.getElementById('p2-val').textContent = fmt(t); };
+document.querySelectorAll('#plano-1 input').forEach(i => i.addEventListener('change', p1));
+document.querySelectorAll('#plano-2 input').forEach(i => i.addEventListener('change', p2));
+p1(); p2();
+</script>
+{% endblock %}

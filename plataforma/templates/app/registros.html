@@ -1,0 +1,19 @@
+{% extends 'app/base_app.html' %}{% load static leq %}
+{% block title %}Registros · L’Équilibre{% endblock %}{% block crumb %}Registros e orientações{% endblock %}
+{% block page %}
+<div class="page-head"><div><div class="eyebrow rule" style="color:var(--teal-deep)">Prontuário</div><h1 class="mt-2">Registros e <em>orientações</em></h1><p>Informações de saúde disponibilizadas pela sua equipe: notas de consulta, exames solicitados, resultados e planos de cuidado.</p></div>
+  <span class="tag"><svg class="ico-svg" style="width:14px"><use href="#i-lock"/></svg>Protegido pela LGPD</span></div>
+<div class="records">
+  {% for r in registros %}
+  <div class="record">
+    <span class="ri"><svg class="ico-svg"><use href="#i-{% if r.tipo == 'exame' %}flask{% elif r.tipo == 'resultado' %}chart{% elif r.tipo == 'plano' %}target{% elif r.tipo == 'nota' %}steth{% else %}file{% endif %}"/></svg></span>
+    <div>
+      <div class="flex between wrap gap-1"><span class="upper" style="color:var(--teal-deep);font-size:11px">{{ r.get_tipo_display }}</span><span class="small muted">{{ r.data|date:"d \d\e F \d\e Y" }}</span></div>
+      <h4 class="mt-1">{{ r.titulo }}</h4>
+      {% if r.profissional %}<div class="flex items-center gap-1 mt-1 small muted">{% if r.profissional.foto %}<img src="{{ r.profissional.foto.url }}" class="av" style="width:24px;height:24px" alt="">{% endif %}{{ r.profissional.nome }} · {{ r.profissional.registro }}</div>{% endif %}
+      <div class="txt">{{ r.texto }}</div>
+    </div>
+  </div>
+  {% empty %}<div class="empty"><h4>Nenhum registro ainda</h4><p>Após sua primeira consulta, as orientações aparecerão aqui.</p></div>{% endfor %}
+</div>
+{% endblock %}

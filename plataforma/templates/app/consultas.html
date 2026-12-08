@@ -1,0 +1,59 @@
+{% extends 'app/base_app.html' %}{% load static leq %}
+{% block title %}Consultas · L’Équilibre{% endblock %}{% block crumb %}Consultas{% endblock %}
+{% block page %}
+<div class="page-head"><div><div class="eyebrow rule" style="color:var(--teal-deep)">Acompanhamento especializado</div><h1 class="mt-2">Agende com quem <em>entende</em> desta fase.</h1><p>Escolha a profissional, o dia e o horário. As teleconsultas acontecem aqui mesmo, pela plataforma.</p></div></div>
+
+{% if proximas %}
+<div class="panel mb-4">
+  <div class="panel-head"><div><div class="eyebrow">Agenda</div><h3>Próximas consultas</h3></div></div>
+  {% for c in proximas %}
+  <div class="appt">
+    {% if c.profissional.foto %}<img src="{{ c.profissional.foto.url }}" alt="">{% endif %}
+    <div><strong style="font-weight:500;font-size:17px">{{ c.profissional.nome }}</strong> <span class="small muted">· {{ c.profissional.especialidade }}</span>
+      <div class="small mt-1"><svg class="ico-svg" style="width:15px;vertical-align:-3px"><use href="#i-cal"/></svg> {{ c.data_hora|date:"l, d/m" }} às {{ c.data_hora|date:"H:i" }} · {{ c.get_modalidade_display }}{% if c.motivo %} · <span class="muted">{{ c.motivo }}</span>{% endif %}</div></div>
+    <div class="flex gap-1">
+      {% if c.modalidade == 'video' %}<button class="btn btn-teal btn-sm" onclick="this.textContent='Sala abre 10 min antes'"><svg class="ico-svg"><use href="#i-video"/></svg>Entrar</button>{% endif %}
+      <form method="post" action="{% url 'cancelar_consulta' c.pk %}" onsubmit="return confirm('Cancelar esta consulta?')">{% csrf_token %}<button class="btn btn-line btn-sm">Cancelar</button></form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<form method="post" class="card">
+  {% csrf_token %}
+  <div class="card-title"><h3>1. Escolha a profissional</h3></div>
+  <div class="pros">
+    {% for p in profissionais %}
+    <label class="pro"><input type="radio" name="profissional" value="{{ p.pk }}" required {% if pre == p.pk|stringformat:'d' or forloop.first and not pre %}checked{% endif %}>
+      {% if p.foto %}<img src="{{ p.foto.url }}" alt="">{% endif %}
+      <div class="pi"><h4>{{ p.nome }}</h4><small>{{ p.especialidade }}</small><p class="xs muted mt-1">{{ p.registro }}</p></div></label>
+    {% endfor %}
+  </div>
+  <div class="card-title mt-5"><h3>2. Dia</h3></div>
+  <div class="days">
+    {% for d in dias %}<label class="date-opt"><input type="radio" name="data" value="{{ d|date:'Y-m-d' }}" {% if forloop.first %}checked{% endif %}><small>{{ d|date:"D" }}</small><b style="font-size:26px">{{ d|date:"d" }}</b><small>{{ d|date:"M" }}</small></label>{% endfor %}
+  </div>
+  <div class="card-title mt-5"><h3>3. Horário</h3></div>
+  <div class="slots">
+    {% for h in horarios %}<label class="slot {% if forloop.counter == 3 or forloop.counter == 6 %}off{% endif %}"><input type="radio" name="hora" value="{{ h }}" {% if forloop.first %}checked{% endif %}>{{ h }}</label>{% endfor %}
+  </div>
+  <div class="form-row c2 mt-5">
+    <div><label class="label">Modalidade</label><div class="chips"><label class="chip"><input type="radio" name="modalidade" value="video" checked>Teleconsulta</label><label class="chip"><input type="radio" name="modalidade" value="presencial">Presencial · SP</label></div></div>
+    <div><label class="label">Motivo da consulta</label><input class="input" name="motivo" placeholder="Ex.: Avaliar terapia hormonal"></div>
+  </div>
+  <div class="flex between items-center mt-4 wrap gap-2">
+    <span class="small muted">Incluso no seu plano · sem custo adicional</span>
+    <button class="btn btn-dark">Confirmar agendamento <svg class="ico-svg"><use href="#i-arrow"/></svg></button>
+  </div>
+</form>
+
+{% if anteriores %}
+<div class="panel mt-4">
+  <div class="panel-head"><h3>Histórico</h3></div>
+  {% for c in anteriores %}
+  <div class="list-item"><div class="date-box"><b>{{ c.data_hora|date:"d" }}</b><small>{{ c.data_hora|date:"M" }}</small></div><div class="grow"><strong>{{ c.profissional.nome }}</strong><span class="small muted">{{ c.motivo|default:c.profissional.especialidade }}</span></div><span class="tag {% if c.status == 'realizada' %}ok{% elif c.status == 'cancelada' %}danger{% endif %}">{{ c.get_status_display }}</span></div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

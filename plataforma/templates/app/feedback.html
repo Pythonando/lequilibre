@@ -1,0 +1,46 @@
+{% extends 'app/base_app.html' %}{% load static leq %}
+{% block title %}Análise do kit · L’Équilibre{% endblock %}{% block crumb %}Análise do ciclo {{ fb.ciclo }}{% endblock %}
+{% block page %}
+<a href="{% url 'acompanhamento' %}" class="small muted">← Acompanhamento</a>
+<div class="result-banner {{ fb.resultado }} mt-3">
+  <div class="big-ico"><svg class="ico-svg" style="width:34px;height:34px"><use href="#i-{% if fb.resultado == 'positivo' %}check{% else %}refresh{% endif %}"/></svg></div>
+  <div>
+    <div class="upper muted">Resultado da análise · ciclo {{ fb.ciclo }}</div>
+    <h2 class="mt-1">{% if fb.resultado == 'positivo' %}Seu kit está <em>funcionando</em>.{% else %}Vamos <em>ajustar</em> seu próximo kit.{% endif %}</h2>
+    <p class="mt-2" style="max-width:640px">{{ fb.resumo }}</p>
+  </div>
+  <div class="gauge"><svg width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="64" fill="none" stroke="rgba(0,0,0,.08)" stroke-width="6"/><circle cx="75" cy="75" r="64" fill="none" stroke="{% if fb.resultado == 'positivo' %}#3f8a6b{% else %}#b7862f{% endif %}" stroke-width="6" stroke-linecap="round" stroke-dasharray="402" stroke-dashoffset="402" class="g-arc" data-v="{{ fb.nota }}"/></svg><div class="v"><div><strong>{{ fb.nota }}</strong><small>Evolução</small></div></div></div>
+</div>
+
+<div class="grid mt-4" style="grid-template-columns:1.5fr 1fr;align-items:start">
+  <div class="panel">
+    <div class="panel-head"><div><div class="eyebrow">Próximo kit</div><h3>Nova composição</h3></div>{% if fb.resultado == 'negativo' %}<span class="tag warn">Aguardando validação profissional</span>{% else %}<span class="tag ok">Aprovada</span>{% endif %}</div>
+    {% for a in fb.ajustes %}
+    <div class="adj">
+      <div style="display:grid;place-items:center">{% if a.produto == 'Rotina' %}<span class="av" style="width:56px;height:56px;background:var(--ivory);color:var(--teal-deep)"><svg class="ico-svg"><use href="#i-bell"/></svg></span>{% else %}{% for p in produtos %}{% if p.nome == a.produto or p.nome in a.produto %}{% produto_visual p 'sm' %}{% endif %}{% endfor %}{% endif %}</div>
+      <div><h4>{{ a.produto }}</h4><p>{{ a.detalhe }}</p></div>
+      <span class="tag {% if a.acao == 'Mantido' %}ok{% elif a.acao == 'Lembrete' %}teal{% else %}warn{% endif %}">{{ a.acao }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  <aside>
+    {% if fb.encaminhar %}
+    <div class="alert orientacao"><svg class="ico-svg" style="width:24px;height:24px"><use href="#i-steth"/></svg><div><h4>Recomendamos uma avaliação profissional</h4><p class="small mt-1">A IA atua dentro de limites: ajustes de dose e investigação de sintomas persistentes devem ser feitos por um profissional habilitado.</p>
+      {% if perfil.plano == 2 %}<a href="{% url 'consultas' %}" class="btn btn-dark btn-sm mt-3">Agendar consulta</a>{% else %}<a href="{% url 'assinatura' %}" class="btn btn-dark btn-sm mt-3">Conhecer o Plano 2</a>{% endif %}</div></div>
+    {% endif %}
+    <div class="panel {% if fb.encaminhar %}mt-3{% endif %}">
+      <div class="panel-head"><h3>Suas respostas</h3></div>
+      <div class="kv">
+        {% for t, v in respostas %}<div><span style="max-width:62%">{{ t }}</span><strong>{{ v }}</strong></div>{% endfor %}
+      </div>
+      {% if fb.respostas.comentario %}<p class="small mt-2" style="font-style:italic">“{{ fb.respostas.comentario }}”</p>{% endif %}
+    </div>
+    <div class="panel mt-3">
+      <div class="panel-head"><h3>Próxima entrega</h3><svg class="ico-svg" style="color:var(--teal-deep)"><use href="#i-truck"/></svg></div>
+      {% if proximo %}<p class="small">{{ proximo.numero }} · {{ proximo.data_entrega|date:"d/m/Y" }}</p><span class="tag teal mt-1">{{ proximo.get_status_display }}</span>{% endif %}
+      <a href="{% url 'kit_entrega' %}" class="btn btn-line btn-sm mt-3">Agendar próximo kit</a>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}<script>document.querySelectorAll('.g-arc').forEach(a => { a.style.transition = 'stroke-dashoffset 1.4s ease'; setTimeout(() => a.style.strokeDashoffset = 402 - 402 * a.dataset.v / 100, 200); });</script>{% endblock %}

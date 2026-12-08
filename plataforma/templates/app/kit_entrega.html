@@ -1,0 +1,34 @@
+{% extends 'app/base_app.html' %}{% load static leq %}
+{% block title %}Entrega · L’Équilibre{% endblock %}{% block crumb %}Entrega do kit{% endblock %}
+{% block page %}
+<div class="page-head"><div><a href="{% url 'kit' %}" class="small muted">← Meu kit</a><h1 class="mt-2">Onde e quando <em>receber</em>?</h1><p>Informe seu endereço e escolha a data que for melhor para você.</p></div></div>
+<form method="post" class="checkout">
+  {% csrf_token %}
+  <div>
+    <div class="card">
+      <div class="card-title"><h3>Endereço de entrega</h3><svg class="ico-svg" style="color:var(--teal-deep)"><use href="#i-pin"/></svg></div>
+      <div class="form-row">
+        <div class="form-row c4"><div><label class="label">CEP</label><input class="input" name="cep" value="{{ perfil.cep }}" placeholder="00000-000" required></div><div><label class="label">Endereço</label><input class="input" name="endereco" value="{{ perfil.endereco }}" placeholder="Rua, avenida…" required></div><div><label class="label">Número</label><input class="input" name="numero" value="{{ perfil.numero }}" required></div></div>
+        <div class="form-row c2"><div><label class="label">Complemento</label><input class="input" name="complemento" value="{{ perfil.complemento }}" placeholder="Apto, bloco…"></div><div><label class="label">Bairro</label><input class="input" name="bairro" value="{{ perfil.bairro }}" required></div></div>
+        <div class="form-row c3"><div><label class="label">Cidade</label><input class="input" name="cidade_entrega" value="{{ perfil.cidade_entrega }}" required></div><div><label class="label">UF</label><input class="input" name="uf" value="{{ perfil.uf }}" maxlength="2" required></div><div></div></div>
+      </div>
+    </div>
+    <div class="card mt-3">
+      <div class="card-title"><h3>Datas disponíveis</h3><svg class="ico-svg" style="color:var(--teal-deep)"><use href="#i-cal"/></svg></div>
+      <div class="dates">
+        {% for d in datas %}<label class="date-opt"><input type="radio" name="data" value="{{ d|date:'Y-m-d' }}" {% if forloop.first %}checked{% endif %}><small>{{ d|date:"D" }}</small><b>{{ d|date:"d" }}</b><small>{{ d|date:"M" }}</small></label>{% endfor %}
+      </div>
+      <div class="upper muted mt-4 mb-2" style="font-size:11px">Período</div>
+      <div class="chips"><label class="chip"><input type="radio" name="janela" value="08h às 12h" checked>Manhã · 8h–12h</label><label class="chip"><input type="radio" name="janela" value="13h às 18h">Tarde · 13h–18h</label><label class="chip"><input type="radio" name="janela" value="18h às 21h">Noite · 18h–21h</label></div>
+    </div>
+  </div>
+  <aside class="card white">
+    <div class="upper muted">Seu pedido</div>
+    <div class="photo-tile mt-2" style="aspect-ratio:16/10"><img src="{% static 'img/produto-caixa.jpg' %}" alt=""></div>
+    {% for p in produtos %}<div class="summary-line"><span>{{ p.nome }}</span><span class="muted">{{ p.apresentacao }}</span></div>{% endfor %}
+    <div class="summary-line"><span>Frete</span><span style="color:var(--ok)">Grátis</span></div>
+    <div class="summary-line"><span>Valor</span><span>Incluso na assinatura</span></div>
+    <button class="btn btn-dark btn-block mt-4">Confirmar pedido <svg class="ico-svg"><use href="#i-arrow"/></svg></button>
+  </aside>
+</form>
+{% endblock %}

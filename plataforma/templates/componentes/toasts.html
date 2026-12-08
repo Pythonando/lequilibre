@@ -1,0 +1,1 @@
+{% if messages %}<div class="toasts">{% for m in messages %}<div class="toast {% if m.tags == 'error' %}error{% endif %}"><svg class="ico-svg"><use href="#i-check"/></svg>{{ m }}</div>{% endfor %}</div>{% endif %}

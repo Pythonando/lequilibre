@@ -1,0 +1,93 @@
+{% extends 'base.html' %}{% load static leq %}
+{% block title %}Benefícios · L’Équilibre{% endblock %}
+{% block body %}
+<header class="hero" style="min-height:min(74vh,700px)">
+  <div class="hero-bg" style="background-image:url('{% static 'img/comunidade.jpg' %}');background-position:center 40%"></div>
+  {% include 'componentes/nav.html' %}
+  <div class="container">
+    <div class="eyebrow rule fade-up" style="color:rgba(255,255,255,.85)">Benefícios</div>
+    <h1 class="fade-up d1" style="font-size:clamp(48px,6vw,84px)">Tudo o que você<br>precisa, <em>em um só lugar</em>.</h1>
+    <p class="lead fade-up d2" style="max-width:480px">Suplementação, comunidade, conhecimento e acompanhamento inteligente — pensados para a saúde e a longevidade feminina.</p>
+  </div>
+</header>
+
+<section class="section section-paper">
+  <div class="container">
+    <div class="benefit-grid">
+      <div class="benefit reveal"><svg class="ico-svg ico"><use href="#i-capsule"/></svg><h3>Suplementação personalizada</h3><p>Um kit selecionado de acordo com as suas necessidades, com reavaliação e ajustes mensais.</p></div>
+      <div class="benefit reveal"><svg class="ico-svg ico"><use href="#i-users"/></svg><h3>Comunidade exclusiva</h3><p>Um espaço seguro para compartilhar relatos, conquistas, antes e depois e dúvidas com outras mulheres.</p></div>
+      <div class="benefit reveal"><svg class="ico-svg ico"><use href="#i-book"/></svg><h3>Conteúdos exclusivos</h3><p>Aulas, guias e artigos sobre menopausa, climatério, saúde hormonal, suplementação e longevidade.</p></div>
+      <div class="benefit reveal"><svg class="ico-svg ico"><use href="#i-spark"/></svg><h3>Orientação por IA</h3><p>Acompanhamento contínuo que organiza seus relatos, acompanha sua evolução e sugere caminhos.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container kit-showcase">
+    <div class="photo-tile reveal" style="aspect-ratio:1"><img src="{% static 'img/produto-trio.jpg' %}" alt="Frascos L’Équilibre"><span class="cap-txt">Kit mensal · 30 doses</span></div>
+    <div class="reveal">
+      <div class="eyebrow rule" style="color:var(--teal-deep)">01 · Suplementação</div>
+      <h2 class="display mt-3">Escolhido para <em>você</em>, entregue na sua porta.</h2>
+      {% for p in produtos %}
+      <div class="prod-line"><span class="dot" style="background:{{ p.cor }}">{{ forloop.counter }}</span><div><h4>{{ p.nome }}</h4><p>{{ p.finalidade }}</p></div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-dark">
+  <div class="container">
+    <div class="flex between items-center wrap gap-3" style="margin-bottom:50px">
+      <div class="section-head" style="margin:0"><div class="eyebrow rule teal">02 · Comunidade</div><h2>Você não está <em>sozinha</em>.</h2><p>Relatos reais, antes e depois, conquistas e trocas diárias entre mulheres que vivem a mesma fase.</p></div>
+    </div>
+    <div class="testimonials">
+      {% for p in posts %}
+      <div class="testimonial reveal" style="padding:0;overflow:hidden">
+        <img src="{{ p.imagem.url }}" alt="" style="aspect-ratio:4/3;object-fit:cover;width:100%">
+        <div style="padding:26px 28px">
+          <p style="font-size:19px">{{ p.texto|truncatechars:150 }}</p>
+          <div class="who">{% avatar p.autor.perfil 40 %}<div><strong>{{ p.autor.perfil.nome }}</strong><span>{{ p.curtidas.count }} curtidas · {{ p.comentarios.count }} comentários</span></div></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-paper">
+  <div class="container">
+    <div class="section-head"><div class="eyebrow rule" style="color:var(--teal-deep)">03 · Conteúdos</div><h2>Conhecimento que <em>liberta</em>.</h2></div>
+    <div class="lib-grid">
+      {% for c in conteudos %}
+      <div class="lib-card reveal"><div class="img">{% if c.imagem %}<img src="{{ c.imagem.url }}" alt="">{% endif %}<div class="fmt"><span>{{ c.get_formato_display }}</span><span>{{ c.duracao }}</span></div></div><h3>{{ c.titulo }}</h3><p>{{ c.resumo }}</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container g2 grid" style="align-items:center;gap:80px">
+    <div class="reveal">
+      <div class="eyebrow rule" style="color:var(--teal-deep)">04 · Inteligência artificial</div>
+      <h2 class="display mt-3">Uma assistente que <em>acompanha</em> sua evolução.</h2>
+      <p class="mt-3" style="font-family:var(--text-serif);font-size:17px;color:var(--muted)">A IA da L’Équilibre organiza suas respostas, identifica necessidades relatadas, acompanha seus feedbacks mensais e sugere caminhos. Ela não faz diagnósticos: sempre que necessário, encaminha você para um profissional habilitado.</p>
+      <div class="note mt-4"><svg class="ico-svg"><use href="#i-shield"/></svg><span>Medicamentos, terapia hormonal, GLP-1 e mudanças de tratamento são decididos exclusivamente por profissionais de saúde.</span></div>
+    </div>
+    <div class="card white reveal" style="padding:30px">
+      <div class="flex items-center gap-2 mb-3"><span class="av" style="width:42px;height:42px;background:var(--ink);color:var(--teal)"><svg width="26" height="26"><use href="#dragonfly"/></svg></span><div><b style="font-weight:500">Assistente L’Équilibre</b><div class="xs muted">Análise do ciclo 3</div></div></div>
+      <div class="comment" style="padding:0"><div class="bubble" style="border-radius:4px 14px 14px 14px">Você relatou <b>melhora no sono</b> e <b>mais disposição</b> desde o último kit. Vamos manter sua composição atual. 🌿</div></div>
+      <div class="comment"><div class="bubble">Notei que as <b>dores articulares</b> continuam. Que tal conversar com a Dra. Beatriz na sua próxima consulta?</div></div>
+      <div class="flex gap-1 mt-3 wrap"><span class="tag ok">Sono ↑</span><span class="tag ok">Energia ↑</span><span class="tag warn">Articulações =</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-dark">
+  <div class="narrow center">
+    <h2 class="display">Pronta para <em>começar</em>?</h2>
+    <p class="mt-3 muted" style="font-family:var(--text-serif);font-size:18px">Responda à avaliação e receba a indicação do plano ideal para o seu momento.</p>
+    <a href="{% url 'avaliacao' %}" class="btn btn-teal mt-4">Começar minha avaliação <svg class="ico-svg"><use href="#i-arrow"/></svg></a>
+  </div>
+</section>
+{% include 'componentes/footer.html' %}
+{% endblock %}

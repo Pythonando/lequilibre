@@ -1,0 +1,30 @@
+{% extends 'app/base_app.html' %}{% load static leq %}
+{% block title %}Personalize meu kit · L’Équilibre{% endblock %}{% block crumb %}Personalize meu kit{% endblock %}
+{% block page %}
+<div class="page-head"><div><a href="{% url 'kit' %}" class="small muted">← Meu kit</a><h1 class="mt-2">Personalize <em>meu kit</em></h1><p>Conte suas preferências e solicite uma nova análise. A IA reavalia seu kit respeitando os critérios de segurança.</p></div></div>
+<form method="post" class="grid" style="grid-template-columns:1.4fr 1fr;align-items:start">
+  {% csrf_token %}
+  <div class="card">
+    <div class="q"><div class="q-label">Qual o melhor horário para você tomar o kit?</div>
+      <div class="chips">
+        <label class="chip"><input type="radio" name="horario" value="No café da manhã">Café da manhã</label>
+        <label class="chip"><input type="radio" name="horario" value="No almoço" checked>Almoço</label>
+        <label class="chip"><input type="radio" name="horario" value="No jantar">Jantar</label>
+      </div></div>
+    <div class="q mt-4"><div class="q-label">Formato preferido</div>
+      <div class="chips"><label class="chip"><input type="radio" name="formato" value="Cápsulas" checked>Cápsulas</label><label class="chip"><input type="radio" name="formato" value="Cápsulas menores">Cápsulas menores</label><label class="chip"><input type="radio" name="formato" value="Gotas (vitamina D)">Gotas (vit. D)</label></div></div>
+    <div class="q mt-4"><div class="q-label">Alguma restrição?</div>
+      <div class="chips multi"><label class="chip"><input type="checkbox" name="restricoes" value="Sem glúten">Sem glúten</label><label class="chip"><input type="checkbox" name="restricoes" value="Sem lactose">Sem lactose</label><label class="chip"><input type="checkbox" name="restricoes" value="Vegana">Vegana (ômega de algas)</label><label class="chip"><input type="checkbox" name="restricoes" value="Sem gosto de peixe">Sem gosto residual</label></div></div>
+    <div class="q mt-4"><div class="q-label">Seu foco para o próximo mês</div>
+      <div class="chips"><label class="chip"><input type="radio" name="objetivo" value="Sono" checked>Sono</label><label class="chip"><input type="radio" name="objetivo" value="Energia">Energia</label><label class="chip"><input type="radio" name="objetivo" value="Humor">Humor</label><label class="chip"><input type="radio" name="objetivo" value="Ossos">Ossos</label></div></div>
+    <div class="q mt-4"><div class="q-label">Quer contar algo mais? <span class="opt">(opcional)</span></div><textarea class="textarea" name="obs" placeholder="Ex.: Tenho dificuldade para engolir cápsulas grandes…"></textarea></div>
+    <button class="btn btn-dark btn-block mt-4"><svg class="ico-svg"><use href="#i-spark"/></svg>Solicitar nova análise</button>
+  </div>
+  <aside class="card white">
+    <div class="upper muted">Composição atual</div>
+    <div class="mini-kit mt-2">{% for p in produtos %}{% produto_visual p %}{% endfor %}</div>
+    {% for p in produtos %}<div class="prod-line"><span class="dot" style="background:{{ p.cor }}">{{ forloop.counter }}</span><div><h4 style="font-size:22px">{{ p.nome }}</h4><p class="small">{{ p.dosagem }} · {{ p.modo_uso }}</p></div></div>{% endfor %}
+    <div class="note mt-3"><svg class="ico-svg"><use href="#i-shield"/></svg><span>Mudanças de dosagem só são aplicadas após validação da nutricionista responsável.</span></div>
+  </aside>
+</form>
+{% endblock %}

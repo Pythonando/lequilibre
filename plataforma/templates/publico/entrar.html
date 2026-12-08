@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% load static leq %}
+{% block title %}Entrar · L’Équilibre{% endblock %}
+{% block body %}
+<div class="stage" style="background-image:url('{% static 'img/hero-paris.jpg' %}');align-items:center">
+  <div class="sheet" style="width:min(760px,100%)">
+    <div class="sheet-head">{% include 'componentes/logo.html' with w=44 %}<a href="{% url 'home' %}" class="close-x"><svg class="ico-svg" style="width:26px;height:26px"><use href="#i-x"/></svg></a></div>
+    <div class="sheet-body">
+      <div class="sheet-title" style="margin-bottom:28px"><h1>Bem-vinda de volta</h1><p>Ambiente de demonstração: escolha uma integrante para explorar a plataforma.</p></div>
+      <form method="post" class="grid g2" style="gap:12px">
+        {% csrf_token %}
+        {% for m in membros %}
+        <button name="username" value="{{ m.user.username }}" class="flex items-center gap-2" style="border:1px solid var(--line-2);background:#fff;border-radius:4px;padding:14px 16px;text-align:left">
+          {% avatar m 46 %}
+          <span style="flex:1"><b style="font-weight:500;display:block">{{ m.nome }}</b><span class="small muted">{{ m.idade }} anos · {{ m.cidade }}</span></span>
+          <span class="tag {% if m.plano == 2 %}dark{% else %}teal{% endif %}">Plano {{ m.plano }}</span>
+        </button>
+        {% endfor %}
+      </form>
+      <p class="center small muted mt-4">Ainda não é membro? <a class="link" href="{% url 'avaliacao' %}">Faça sua avaliação gratuita</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

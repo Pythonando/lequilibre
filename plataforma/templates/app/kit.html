@@ -1,0 +1,54 @@
+{% extends 'app/base_app.html' %}{% load static leq %}
+{% block title %}Meu kit · L’Équilibre{% endblock %}{% block crumb %}Meu kit{% endblock %}
+{% block page %}
+<div class="page-head">
+  <div><div class="eyebrow rule" style="color:var(--teal-deep)">Suplementação</div><h1 class="mt-2">Seu kit, <em>feito para você</em>.</h1><p>Montado pela inteligência L’Équilibre a partir da sua avaliação e validado pela nossa nutricionista responsável.</p></div>
+  <a href="{% url 'kit_personalizar' %}" class="btn btn-dark"><svg class="ico-svg"><use href="#i-spark"/></svg>Personalize meu kit</a>
+</div>
+
+<div class="kit-hero">
+  <div class="photo-tile" style="border-radius:0;min-height:380px"><img src="{% static 'img/produto-caixa.jpg' %}" alt="Kit L’Équilibre"></div>
+  <div class="info">
+    <div class="flex gap-1 wrap"><span class="tag teal"><svg class="ico-svg" style="width:14px"><use href="#i-spark"/></svg>Montado pela IA</span><span class="tag ok"><svg class="ico-svg" style="width:14px"><use href="#i-shield"/></svg>Validado por profissional</span></div>
+    <h2 class="mt-3" style="font-size:40px">Kit Equilíbrio · ciclo {{ pedidos|length|add:1 }}</h2>
+    <p class="muted mt-1">{{ produtos|length }} suplementos · 30 doses · entrega mensal</p>
+    {% if avaliacao %}
+    <div class="upper muted mt-4">Baseado nas necessidades</div>
+    <div class="need-tags mt-2">{% for n in avaliacao.necessidades %}<span class="tag">{{ n }}</span>{% endfor %}</div>
+    {% endif %}
+    {% if perfil.preferencias_kit %}
+    <div class="note mt-4"><svg class="ico-svg"><use href="#i-check"/></svg><span><b style="font-weight:500;color:var(--ink)">Preferências aplicadas em {{ perfil.preferencias_kit.atualizado }}:</b> tomar {{ perfil.preferencias_kit.horario|lower|default:"no almoço" }}{% if perfil.preferencias_kit.formato %} · {{ perfil.preferencias_kit.formato|lower }}{% endif %}{% for r in perfil.preferencias_kit.restricoes %} · {{ r|lower }}{% endfor %}.</span></div>
+    {% endif %}
+    <div class="flex gap-2 mt-4 wrap">
+      <a href="{% url 'kit_entrega' %}" class="btn btn-dark btn-sm"><svg class="ico-svg"><use href="#i-truck"/></svg>Agendar próxima entrega</a>
+      <a href="{% url 'acompanhamento' %}" class="btn btn-line btn-sm">Analisar meu kit</a>
+    </div>
+  </div>
+</div>
+
+<h3 class="mt-5 mb-3" style="font-size:32px">Suplementos selecionados</h3>
+<div class="grid g2">
+  {% for p in produtos %}
+  <div class="supp">
+    {% if forloop.first %}<div class="photo-tile" style="height:190px"><img src="{% static 'img/produto-vitd.jpg' %}" alt="{{ p.nome }}"></div>{% else %}<div class="vis">{% produto_visual p %}</div>{% endif %}
+    <div>
+      <div class="upper" style="color:{{ p.cor }}">{{ p.subtitulo }}</div>
+      <h3 class="mt-1">{{ p.nome }}</h3>
+      <p class="small muted mt-1">{{ p.finalidade }}</p>
+      <ul>{% for b in p.beneficios %}<li class="tag">{{ b }}</li>{% endfor %}</ul>
+      <div class="kv mt-2"><div><span>Dose</span><strong>{{ p.dosagem }}</strong></div><div><span>Como tomar</span><strong>{{ p.modo_uso }}</strong></div></div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="panel mt-4">
+  <div class="panel-head"><div><div class="eyebrow">Histórico</div><h3>Entregas</h3></div></div>
+  {% for p in pedidos %}
+  <a href="{% url 'pedido' p.pk %}" class="list-item"><span class="av" style="width:44px;height:44px;background:var(--ivory);color:var(--teal-deep)"><svg class="ico-svg"><use href="#i-box"/></svg></span>
+    <div class="grow"><strong>{{ p.numero }} · ciclo {{ p.ciclo }}</strong><span class="small muted">Entrega {{ p.data_entrega|date:"d/m/Y" }} · {{ p.janela }}</span></div>
+    <span class="tag {% if p.status == 'entregue' %}ok{% else %}teal{% endif %}">{{ p.get_status_display }}</span></a>
+  {% empty %}<div class="empty"><h4>Nenhuma entrega ainda</h4><p>Agende a entrega do seu primeiro kit.</p></div>{% endfor %}
+</div>
+<p class="note mt-3"><svg class="ico-svg"><use href="#i-shield"/></svg><span>A suplementação segue critérios de segurança e validação profissional. Em caso de gestação, uso de anticoagulantes ou condições específicas, fale com a equipe antes de iniciar.</span></p>
+{% endblock %}

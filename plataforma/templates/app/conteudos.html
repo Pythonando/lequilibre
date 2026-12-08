@@ -1,0 +1,36 @@
+{% extends 'app/base_app.html' %}{% load static leq %}
+{% block title %}Conteúdos · L’Équilibre{% endblock %}{% block crumb %}Conteúdos exclusivos{% endblock %}
+{% block page %}
+<div class="page-head"><div><div class="eyebrow rule" style="color:var(--teal-deep)">Biblioteca</div><h1 class="mt-2">Conhecimento que <em>liberta</em>.</h1><p>Materiais educativos produzidos com nossos médicos embaixadores sobre menopausa, climatério, saúde hormonal, suplementação e longevidade.</p></div></div>
+
+{% if destaque and not categoria %}
+<a href="{% url 'conteudo' destaque.slug %}" class="lib-feature">
+  <div class="img" style="background-image:url('{{ destaque.imagem.url }}')">{% if destaque.formato == 'video' %}<div class="video-frame"><i><svg class="ico-svg" style="width:30px;height:30px;fill:var(--ink)"><use href="#i-play"/></svg></i></div>{% endif %}</div>
+  <div class="txt">
+    <div class="flex gap-1"><span class="tag teal">Em destaque</span><span class="tag" style="background:transparent;color:rgba(255,255,255,.7);border-color:rgba(255,255,255,.2)">{{ destaque.get_formato_display }} · {{ destaque.duracao }}</span></div>
+    <h2>{{ destaque.titulo }}</h2><p>{{ destaque.resumo }}</p>
+    <span class="upper mt-4" style="color:var(--teal)">Assistir agora →</span>
+  </div>
+</a>
+{% endif %}
+
+<div class="cats">
+  <a href="{% url 'conteudos' %}" class="{% if not categoria %}on{% endif %}">Todos</a>
+  {% for k, n in categorias %}<a href="?categoria={{ k }}" class="{% if categoria == k %}on{% endif %}">{{ n }}</a>{% endfor %}
+</div>
+
+<div class="lib-grid">
+  {% for c in conteudos %}
+  <a href="{% url 'conteudo' c.slug %}" class="lib-card">
+    <div class="img">{% if c.imagem %}<img src="{{ c.imagem.url }}" alt="" loading="lazy">{% endif %}
+      {% if c.formato == 'video' %}<div class="play"><i><svg class="ico-svg" style="fill:var(--ink)"><use href="#i-play"/></svg></i></div>{% endif %}
+      <div class="fmt"><span>{{ c.get_formato_display }}</span><span><svg class="ico-svg" style="width:12px;height:12px"><use href="#i-clock"/></svg>{{ c.duracao }}</span>{% if c.exclusivo_plano2 %}<span style="background:var(--forest);color:#fff">Plano 2</span>{% endif %}</div>
+    </div>
+    <div class="upper mt-3" style="color:var(--teal-deep);font-size:11px">{{ c.get_categoria_display }}</div>
+    <h3 style="margin-top:8px">{{ c.titulo }}</h3>
+    <p>{{ c.resumo }}</p>
+    <div class="by">por {{ c.autor }}</div>
+  </a>
+  {% empty %}<div class="empty"><h4>Nenhum conteúdo nesta categoria</h4></div>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'app/base_app.html' %}{% load static leq %}
+{% block title %}{{ c.titulo }} · L’Équilibre{% endblock %}{% block crumb %}Conteúdos{% endblock %}
+{% block page %}
+<article class="article">
+  <a href="{% url 'conteudos' %}" class="small muted">← Biblioteca</a>
+  <div class="flex gap-1 mt-3"><span class="tag teal">{{ c.get_categoria_display }}</span><span class="tag">{{ c.get_formato_display }} · {{ c.duracao }}</span>{% if c.exclusivo_plano2 %}<span class="tag dark">Plano 2</span>{% endif %}</div>
+  <h1 class="mt-3" style="font-size:clamp(40px,4vw,58px)">{{ c.titulo }}</h1>
+  <p class="mt-2" style="font-family:var(--text-serif);font-size:19px;color:var(--muted)">{{ c.resumo }}</p>
+  <p class="small mt-3">por <b style="font-weight:500">{{ c.autor }}</b></p>
+  <div class="cover">{% if c.imagem %}<img src="{{ c.imagem.url }}" alt="">{% endif %}
+    {% if c.formato == 'video' or c.formato == 'podcast' %}<div class="video-frame" onclick="this.innerHTML='<span class=\'tag dark\'>Reprodução simulada na demonstração</span>'" style="cursor:pointer"><i><svg class="ico-svg" style="width:34px;height:34px;fill:var(--ink)"><use href="#i-play"/></svg></i></div>{% endif %}
+  </div>
+  <div class="body">{% for p in c.paragrafos %}<p>{{ p }}</p>{% endfor %}</div>
+  <div class="note mt-4"><svg class="ico-svg"><use href="#i-shield"/></svg><span>Conteúdo educativo. Não substitui consulta médica. Converse com um profissional antes de qualquer mudança de tratamento.</span></div>
+</article>
+<h3 class="mt-6 mb-3" style="font-size:30px">Continue aprendendo</h3>
+<div class="lib-grid">
+  {% for r in relacionados %}
+  <a href="{% url 'conteudo' r.slug %}" class="lib-card"><div class="img">{% if r.imagem %}<img src="{{ r.imagem.url }}" alt="">{% endif %}<div class="fmt"><span>{{ r.get_formato_display }}</span><span>{{ r.duracao }}</span></div></div><h3 style="font-size:22px">{{ r.titulo }}</h3><p class="small">{{ r.get_categoria_display }}</p></a>
+  {% endfor %}
+</div>
+{% endblock %}

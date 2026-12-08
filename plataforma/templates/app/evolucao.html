@@ -1,0 +1,42 @@
+{% extends 'app/base_app.html' %}{% load static leq %}
+{% block title %}Minha evolução · L’Équilibre{% endblock %}{% block crumb %}Minha evolução{% endblock %}
+{% block page %}
+<div class="page-head"><div><div class="eyebrow rule" style="color:var(--teal-deep)">Evolução</div><h1 class="mt-2">Sua jornada, <em>em números</em>.</h1><p>Refaça a avaliação sempre que quiser e acompanhe como seu índice de bem-estar evolui ao longo do tempo.</p></div>
+  <a href="{% url 'avaliacao' %}?reavaliacao=1" class="btn btn-dark"><svg class="ico-svg"><use href="#i-refresh"/></svg>Nova avaliação</a></div>
+
+<div class="dash-grid" style="margin-top:0">
+  <div class="panel span-8">
+    <div class="panel-head"><div><div class="eyebrow">Índice de bem-estar</div><h3>{{ ultima.indice_bem_estar|default:"—" }} <span class="small muted" style="font-family:var(--sans)">/ 100</span>
+      {% if delta > 0 %}<span class="delta" style="margin-left:10px">▲ +{{ delta }} desde a primeira avaliação</span>{% endif %}</h3></div></div>
+    {% if pontos %}
+    <svg class="chart" viewBox="0 0 {{ w }} {{ h }}">
+      <defs><linearGradient id="grad" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4fb5af" stop-opacity=".28"/><stop offset="1" stop-color="#4fb5af" stop-opacity="0"/></linearGradient></defs>
+            <line class="gridline" x1="28" x2="612" y1="28" y2="28"/><line class="gridline" x1="28" x2="612" y1="110" y2="110"/><line class="gridline" x1="28" x2="612" y1="192" y2="192"/>
+      <text x="0" y="32">100</text><text x="6" y="114">50</text><text x="12" y="196">0</text>
+      <polygon class="ar" points="{{ area }}"/>
+      <polyline class="ln" points="{{ linha }}"/>
+      {% for p in pontos %}<circle cx="{{ p.x|floatformat:0 }}" cy="{{ p.y|floatformat:0 }}" r="5"><title>{{ p.valor }}</title></circle><text x="{{ p.x|floatformat:0 }}" y="{{ p.y|add:'-12'|floatformat:0 }}" text-anchor="middle" style="fill:var(--ink);font-size:12px">{{ p.valor }}</text>{% endfor %}
+    </svg>
+    <div class="flex between xs muted" style="padding:0 20px">{% for p in pontos %}<span>{{ p.data|date:"d/m" }}</span>{% endfor %}</div>
+    {% else %}<div class="empty"><h4>Sem avaliações ainda</h4></div>{% endif %}
+  </div>
+  <div class="panel span-4">
+    <div class="panel-head"><h3>Necessidades atuais</h3></div>
+    <div class="need-tags">{% for n in ultima.necessidades %}<span class="tag teal">{{ n }}</span>{% endfor %}</div>
+    {% if ultima.respostas.sintomas %}<div class="upper muted mt-4">Sintomas relatados</div><div class="need-tags mt-2">{% for s in ultima.respostas.sintomas %}<span class="tag">{{ s }}</span>{% endfor %}</div>{% endif %}
+    {% if ultima.alertas %}<div class="alert {{ ultima.nivel_alerta }} mt-3" style="padding:16px"><svg class="ico-svg"><use href="#i-alert"/></svg><div class="small">{{ ultima.alertas.0 }}</div></div>{% endif %}
+  </div>
+  <div class="panel span-12">
+    <div class="panel-head"><h3>Histórico de avaliações</h3></div>
+    {% for a in avaliacoes %}
+    <div class="list-item"><span class="date-box"><b>{{ a.indice_bem_estar }}</b><small>índice</small></span><div class="grow"><strong>{{ a.get_tipo_display }} · {{ a.criado_em|date:"d/m/Y" }}</strong><span class="small muted">{{ a.necessidades|join:" · " }}</span></div><span class="tag {% if a.plano_recomendado == 2 %}dark{% else %}teal{% endif %}">Indicação: Plano {{ a.plano_recomendado }}</span></div>
+    {% endfor %}
+  </div>
+  {% if feedbacks %}
+  <div class="panel span-12">
+    <div class="panel-head"><h3>Check-ins do kit</h3><a class="panel-link" href="{% url 'acompanhamento' %}">Novo check-in</a></div>
+    <div class="grid g4">{% for f in feedbacks %}<a href="{% url 'feedback' f.pk %}" class="card white" style="padding:20px"><div class="upper muted">Ciclo {{ f.ciclo }}</div><div class="serif" style="font-size:44px">{{ f.nota }}</div><span class="tag {% if f.resultado == 'positivo' %}ok{% else %}warn{% endif %}">{{ f.get_resultado_display }}</span></a>{% endfor %}</div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

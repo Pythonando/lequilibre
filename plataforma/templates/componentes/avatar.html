@@ -1,0 +1,1 @@
+{% if p.avatar %}<img class="av" src="{{ p.avatar.url }}" alt="{{ p.nome }}" style="width:{{ t }}px;height:{{ t }}px">{% else %}<span class="av" style="width:{{ t }}px;height:{{ t }}px">{{ p.iniciais }}</span>{% endif %}

@@ -1,0 +1,13 @@
+<div class="demo-bar">
+  <button type="button" onclick="this.nextElementSibling.classList.toggle('open')"><svg class="ico-svg" style="width:15px;height:15px"><use href="#i-swap"/></svg>Modo demonstração</button>
+  <div class="demo-menu">
+    <div class="dm-h">Navegar como</div>
+    {% for m in demo_membros %}
+    <a href="{% url 'trocar_usuario' m.user.username %}">{% include 'componentes/avatar.html' with p=m t=36 %}<span><b style="font-weight:500">{{ m.nome }}</b><small>Plano {{ m.plano }} · {{ m.get_plano_display }}</small></span></a>
+    {% endfor %}
+    <hr>
+    <div class="dm-h">Jornada completa</div>
+    <a href="{% url 'home' %}"><svg class="ico-svg"><use href="#i-home"/></svg><span>Página inicial<small>Apresentação para visitantes</small></span></a>
+    <a href="{% url 'avaliacao' %}"><svg class="ico-svg"><use href="#i-spark"/></svg><span>Começar avaliação<small>Triagem → IA → planos → pagamento</small></span></a>
+  </div>
+</div>

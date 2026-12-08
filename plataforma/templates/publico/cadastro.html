@@ -1,0 +1,49 @@
+{% extends 'base.html' %}{% load static leq %}
+{% block title %}Cadastro · L’Équilibre{% endblock %}
+{% block body %}
+{% include 'componentes/nav.html' with variante='light' %}
+<section class="section" style="padding-top:60px">
+  <div class="container">
+    {% include 'componentes/checkout_steps.html' with passo=4 %}
+    <div class="checkout">
+      <form class="card" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="flex gap-2 items-center mb-3" style="background:#e7f2ec;border:1px solid #cfe5d8;padding:16px 18px;border-radius:4px">
+          <svg class="ico-svg" style="color:var(--ok)"><use href="#i-check"/></svg>
+          <span><b style="font-weight:500">Pagamento confirmado!</b> <span class="muted small">Agora crie seu acesso à plataforma.</span></span>
+        </div>
+        <h3>Seus dados</h3>
+        <p class="muted small mt-1 mb-3">Usamos essas informações para acessar sua área exclusiva e enviar seu kit.</p>
+        <div class="form-row">
+          <div class="flex gap-2 items-center">
+            <label class="drop" style="width:92px;height:92px;aspect-ratio:auto;border-radius:50%;flex-shrink:0"><input type="file" name="avatar" accept="image/*" data-preview><span class="small">Foto</span></label>
+            <div style="flex:1"><label class="label">Nome completo</label><input class="input" name="nome" required placeholder="Ex.: Ana Paula Souza"></div>
+          </div>
+          <div class="form-row c2">
+            <div><label class="label">E-mail</label><input class="input" type="email" name="email" placeholder="voce@email.com"></div>
+            <div><label class="label">Celular</label><input class="input" name="telefone" placeholder="(11) 90000-0000"></div>
+          </div>
+          <div class="form-row c2">
+            <div><label class="label">CPF</label><input class="input" name="cpf" placeholder="000.000.000-00"></div>
+            <div><label class="label">Crie uma senha</label><input class="input" type="password" name="senha" placeholder="••••••••"></div>
+          </div>
+          <label class="radio small mt-1"><input type="checkbox" checked style="border-radius:3px">Aceito os termos de uso e a política de privacidade (LGPD)</label>
+        </div>
+        <button class="btn btn-dark btn-block mt-4">Acessar minha área <svg class="ico-svg"><use href="#i-arrow"/></svg></button>
+      </form>
+      <aside class="card white">
+        <div class="upper muted">Assinatura ativa</div>
+        <h3 class="mt-2">{{ nome_plano }}</h3>
+        <span class="tag ok mt-1">Confirmada</span>
+        <div class="mt-3">
+          <div class="summary-line"><span class="muted">Valor mensal</span><span>R$ {{ checkout.valor|brl }}</span></div>
+          <div class="summary-line"><span class="muted">Forma de pagamento</span><span>{% if checkout.forma == 'pix' %}Pix{% elif checkout.forma == 'boleto' %}Boleto{% else %}Cartão de crédito{% endif %}</span></div>
+          {% if checkout.plano == 1 %}<div class="summary-line"><span class="muted">Duração</span><span>{{ checkout.meses }} {{ checkout.meses|pluralize:"mês,meses" }}</span></div>{% endif %}
+        </div>
+        <div class="photo-tile mt-3" style="aspect-ratio:16/10"><img src="{% static 'img/produto-trio.jpg' %}" alt=""></div>
+        <p class="small muted mt-2">Após o cadastro, você escolhe o endereço e a data de entrega do seu primeiro kit.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}

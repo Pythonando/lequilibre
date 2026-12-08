@@ -1,0 +1,91 @@
+{% extends 'base.html' %}{% load static leq %}
+{% block title %}Pagamento · L’Équilibre{% endblock %}
+{% block body %}
+{% include 'componentes/nav.html' with variante='light' %}
+<section class="section" style="padding-top:60px">
+  <div class="container">
+    {% include 'componentes/checkout_steps.html' with passo=3 %}
+    <form method="post" class="checkout">
+      {% csrf_token %}
+      <input type="hidden" name="plano" value="{{ r.plano }}">
+      {% if r.plano == 1 %}<input type="hidden" name="periodo" value="{{ r.meses }}">{% else %}{% for s in r.servicos_ids %}<input type="hidden" name="servicos" value="{{ s }}">{% endfor %}{% endif %}
+      <div class="card">
+        <div class="card-title"><h3>Forma de pagamento</h3><span class="tag ok"><svg class="ico-svg" style="width:14px;height:14px"><use href="#i-lock"/></svg>Ambiente seguro</span></div>
+        <div class="pay-methods">
+          <label class="pay-method"><input type="radio" name="forma" value="cartao" checked><svg class="ico-svg"><use href="#i-card"/></svg><strong>Cartão de crédito</strong><small>Em até 12x sem juros</small></label>
+          <label class="pay-method"><input type="radio" name="forma" value="pix"><svg class="ico-svg"><use href="#i-pix"/></svg><strong>Pix</strong><small>Aprovação imediata</small></label>
+          <label class="pay-method"><input type="radio" name="forma" value="boleto"><svg class="ico-svg"><use href="#i-barcode"/></svg><strong>Boleto</strong><small>Compensa em até 2 dias</small></label>
+        </div>
+
+        <div class="mt-4" data-forma="cartao">
+          <div class="grid" style="grid-template-columns:1fr 1.2fr;gap:30px;align-items:center">
+            <div class="card-visual"><div class="flex between"><svg width="34" height="34" style="color:var(--teal)"><use href="#dragonfly"/></svg><span class="xs" style="letter-spacing:.2em">L’ÉQUILIBRE</span></div><div class="cn" id="cv-num">•••• •••• •••• 4242</div><div class="flex between xs"><span id="cv-nome">NOME NO CARTÃO</span><span id="cv-val">12/29</span></div></div>
+            <div class="form-row">
+              <div><label class="label">Número do cartão</label><input class="input" id="in-num" value="4242 4242 4242 4242" inputmode="numeric"></div>
+              <div><label class="label">Nome impresso</label><input class="input" id="in-nome" placeholder="Como está no cartão"></div>
+              <div class="form-row c2"><div><label class="label">Validade</label><input class="input" id="in-val" value="12/29"></div><div><label class="label">CVV</label><input class="input" value="123"></div></div>
+            </div>
+          </div>
+          <div class="mt-3"><label class="label">Parcelas</label><select class="select" name="parcelas">{% if r.plano == 1 and r.meses > 1 %}<option>1x de R$ {{ r.total|brl }}</option><option selected>{{ r.meses }}x de R$ {{ r.valor|brl }} sem juros</option>{% else %}<option>Cobrança mensal recorrente de R$ {{ r.valor|brl }}</option>{% endif %}</select></div>
+        </div>
+        <div class="mt-4 hide" data-forma="pix">
+          <div class="pix-box">
+            <svg viewBox="0 0 29 29" width="150" height="150" shape-rendering="crispEdges" id="qr"></svg>
+            <div><strong style="font-weight:500">Escaneie o QR Code</strong><p class="small muted mt-1">Abra o app do seu banco, escolha pagar com Pix e aponte a câmera. O código expira em 30 minutos.</p><div class="input mt-2 small" style="font-family:monospace;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">00020126580014br.gov.bcb.pix0136lequilibre-demo-5204000053039865802BR</div></div>
+          </div>
+        </div>
+        <div class="mt-4 hide" data-forma="boleto">
+          <div class="note"><svg class="ico-svg"><use href="#i-barcode"/></svg><span>O boleto será gerado após a confirmação e enviado para o seu e-mail. Sua assinatura é ativada assim que o pagamento for compensado.</span></div>
+        </div>
+        <button class="btn btn-dark btn-block mt-4">Confirmar assinatura <svg class="ico-svg"><use href="#i-arrow"/></svg></button>
+        <div class="secure"><svg class="ico-svg" style="width:16px"><use href="#i-shield"/></svg>Ambiente de demonstração: nenhum valor é cobrado e nenhum dado é enviado a operadoras.</div>
+      </div>
+
+      <aside class="card white">
+        <div class="upper muted">Resumo da assinatura</div>
+        <h3 class="mt-2">{{ r.nome }}</h3>
+        <span class="tag teal mt-1">Plano {{ r.plano }}</span>
+        {% if r.plano == 1 %}
+        <div class="photo-tile mt-3" style="aspect-ratio:16/9"><img src="{% static 'img/produto-caixa.jpg' %}" alt=""></div>
+        <ul class="feat mt-3" style="list-style:none;padding:0;display:grid;gap:10px;font-size:14.5px">
+          {% for p in produtos %}<li class="flex gap-1"><svg class="ico-svg" style="color:var(--teal-deep);width:18px"><use href="#i-check"/></svg>{{ p.nome }} · {{ p.dosagem }}</li>{% endfor %}
+          <li class="flex gap-1"><svg class="ico-svg" style="color:var(--teal-deep);width:18px"><use href="#i-check"/></svg>Acompanhamento mensal por IA</li>
+          <li class="flex gap-1"><svg class="ico-svg" style="color:var(--teal-deep);width:18px"><use href="#i-check"/></svg>Comunidade e conteúdos exclusivos</li>
+        </ul>
+        <div class="mt-3">
+          <div class="summary-line"><span class="muted">Duração</span><span>{{ r.periodo_nome }} · {{ r.meses }} {{ r.meses|pluralize:"mês,meses" }}</span></div>
+          <div class="summary-line"><span class="muted">Mensalidade</span><span>R$ {{ r.valor|brl }}</span></div>
+          <div class="summary-line"><span class="muted">Frete</span><span style="color:var(--ok)">Grátis</span></div>
+          <div class="summary-line"><span class="muted">Trocar período</span><span>{% for p in periodos %}<a class="link small" style="margin-left:8px{% if p.meses == r.meses %};font-weight:600{% endif %}" href="?plano=1&periodo={{ p.meses }}">{{ p.meses }}m</a>{% endfor %}</span></div>
+        </div>
+        <div class="summary-total"><span class="muted">Total</span><strong>R$ {{ r.total|brl }}</strong></div>
+        {% else %}
+        <div class="mt-3">
+          <div class="summary-line"><span class="muted">Base de acompanhamento</span><span>R$ {{ r.base|brl }}</span></div>
+          {% for s in r.servicos %}<div class="summary-line"><span class="muted">{{ s.nome }}</span><span>R$ {{ s.valor|brl }}</span></div>{% endfor %}
+          <div class="summary-line"><span class="muted">Duração</span><span>{{ r.periodo_nome }}</span></div>
+        </div>
+        <div class="summary-total"><span class="muted">Por mês</span><strong>R$ {{ r.valor|brl }}</strong></div>
+        <p class="xs muted mt-2">Tratamentos, medicamentos e exames laboratoriais indicados pela equipe médica não estão inclusos.</p>
+        {% endif %}
+        <a href="{% url 'planos' %}" class="link small mt-3" style="display:inline-block">← Alterar plano</a>
+      </aside>
+    </form>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll('input[name=forma]').forEach(r => r.addEventListener('change', () => {
+  document.querySelectorAll('[data-forma]').forEach(b => b.classList.toggle('hide', b.dataset.forma !== r.value));
+}));
+const bind = (a, b, f = v => v) => { const i = document.getElementById(a); i?.addEventListener('input', () => document.getElementById(b).textContent = f(i.value) || '—'); };
+bind('in-num', 'cv-num', v => v.replace(/\d(?=.{5})/g, '•')); bind('in-nome', 'cv-nome', v => v.toUpperCase()); bind('in-val', 'cv-val');
+// QR code decorativo
+const qr = document.getElementById('qr'); let s = '';
+const finder = (x, y) => s += `<rect x="${x}" y="${y}" width="7" height="7" fill="#111816"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#111816"/>`;
+let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+for (let y = 0; y < 29; y++) for (let x = 0; x < 29; x++) { if ((x < 8 && y < 8) || (x > 20 && y < 8) || (x < 8 && y > 20)) continue; if (rnd() > .52) s += `<rect x="${x}" y="${y}" width="1" height="1" fill="#111816"/>`; }
+finder(0, 0); finder(22, 0); finder(0, 22); qr.innerHTML = s;
+</script>
+{% endblock %}

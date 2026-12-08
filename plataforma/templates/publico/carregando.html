@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}{{ titulo }} · L’Équilibre{% endblock %}
+{% block body %}
+<div class="loading-screen">
+  <div class="loading-box">
+    <svg class="dragonfly-anim" viewBox="0 0 120 120" style="color:var(--teal)">
+      <g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"><use href="#dragonfly"/></g>
+    </svg>
+    <div class="eyebrow teal">Inteligência L’Équilibre</div>
+    <h1 class="mt-2">{{ titulo }}</h1>
+    {% if subtitulo %}<p>{{ subtitulo }}</p>{% endif %}
+    <ul class="load-steps">{% for e in etapas %}<li><span class="s"></span>{{ e }}</li>{% endfor %}</ul>
+    <div class="load-bar"><span></span></div>
+    <p class="disclaimer">A IA organiza informações e sugere caminhos. Ela não realiza diagnósticos nem substitui profissionais de saúde.</p>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+  const itens = [...document.querySelectorAll('.load-steps li')], bar = document.querySelector('.load-bar span');
+  const passo = 850; let k = 0;
+  const tick = () => {
+    itens.forEach((li, j) => { li.className = j < k ? 'done' : j === k ? 'run' : ''; });
+    bar.style.width = (k / itens.length * 100) + '%';
+    if (k < itens.length) { k++; setTimeout(tick, passo); }
+    else setTimeout(() => location.replace('{{ proximo }}'), 500);
+  };
+  setTimeout(tick, 300);
+})();
+</script>
+{% endblock %}

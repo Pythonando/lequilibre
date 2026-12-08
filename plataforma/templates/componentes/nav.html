@@ -1,0 +1,31 @@
+<nav class="nav {{ variante }}">
+  <div class="container">
+    <a href="{% url 'home' %}" class="logo-stack nav-logo" style="color:{% if variante == 'light' %}var(--teal-deep){% else %}var(--teal){% endif %}">
+      <svg width="{% if variante == 'light' %}48{% else %}66{% endif %}" height="{% if variante == 'light' %}48{% else %}66{% endif %}" viewBox="0 0 120 120"><use href="#dragonfly"/></svg>
+      <span class="word"{% if variante == 'light' %} style="font-size:22px"{% endif %}>L’ÉQUILIBRE</span>
+      <span class="tagline">Woman Health Membership</span>
+    </a>
+    {% if not sem_links %}<div class="nav-links">
+      <a href="{% url 'home' %}#sobre">Sobre</a>
+      <a href="{% url 'home' %}#como-funciona">Como funciona</a>
+      <a href="{% url 'beneficios' %}">Benefícios</a>
+      {% if user.is_authenticated %}<a href="{% url 'painel' %}" class="nav-entrar">Minha área</a>{% else %}<a href="{% url 'entrar' %}" class="nav-entrar">Entrar</a>{% endif %}
+      <a href="{% url 'avaliacao' %}" class="btn btn-outline-teal nav-comecar">Começar</a>
+      <button class="burger" aria-label="menu" onclick="document.getElementById('mmenu').classList.add('open')"><span></span><span></span><span></span></button>
+    </div>{% endif %}
+  </div>
+</nav>
+<div class="mmenu" id="mmenu">
+  <div class="flex between items-center">
+    <span class="logo" style="color:var(--teal)"><span class="word">L’ÉQUILIBRE</span><svg width="36" height="36"><use href="#dragonfly"/></svg></span>
+    <button class="side-close" style="display:grid" aria-label="Fechar" onclick="document.getElementById('mmenu').classList.remove('open')"><svg class="ico-svg"><use href="#i-x"/></svg></button>
+  </div>
+  <nav>
+    <a href="{% url 'home' %}#sobre" onclick="document.getElementById('mmenu').classList.remove('open')">Sobre</a>
+    <a href="{% url 'home' %}#como-funciona" onclick="document.getElementById('mmenu').classList.remove('open')">Como funciona</a>
+    <a href="{% url 'beneficios' %}">Benefícios</a>
+    <a href="{% url 'planos' %}">Planos</a>
+    {% if user.is_authenticated %}<a href="{% url 'painel' %}">Minha área</a>{% else %}<a href="{% url 'entrar' %}">Entrar</a>{% endif %}
+  </nav>
+  <a href="{% url 'avaliacao' %}" class="btn btn-teal btn-block">Começar minha avaliação <svg class="ico-svg"><use href="#i-arrow"/></svg></a>
+</div>

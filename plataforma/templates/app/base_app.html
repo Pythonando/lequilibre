@@ -1,0 +1,52 @@
+{% extends 'base.html' %}{% load static leq %}
+{% block body %}
+<div class="app" id="app">
+  <div class="side-backdrop" onclick="document.getElementById('app').classList.remove('menu-open')"></div>
+  <aside class="sidebar">
+    <div class="flex between items-center"><a href="{% url 'home' %}" class="logo" style="color:var(--teal)"><span class="word">L’ÉQUILIBRE</span><svg width="34" height="34"><use href="#dragonfly"/></svg></a>
+    <button class="side-close" aria-label="Fechar menu" onclick="document.getElementById('app').classList.remove('menu-open')"><svg class="ico-svg"><use href="#i-x"/></svg></button></div>
+    <nav class="side-nav">
+      <a href="{% url 'painel' %}" class="{% if secao == 'painel' %}on{% endif %}"><svg class="ico-svg"><use href="#i-home"/></svg>Início</a>
+    </nav>
+    {% if eu.plano == 2 %}
+    <div class="side-label">Acompanhamento</div>
+    <nav class="side-nav">
+      <a href="{% url 'consultas' %}" class="{% if secao == 'consultas' %}on{% endif %}"><svg class="ico-svg"><use href="#i-steth"/></svg>Consultas</a>
+      <a href="{% url 'registros' %}" class="{% if secao == 'registros' %}on{% endif %}"><svg class="ico-svg"><use href="#i-file"/></svg>Registros e orientações</a>
+      <a href="{% url 'evolucao' %}" class="{% if secao == 'evolucao' %}on{% endif %}"><svg class="ico-svg"><use href="#i-chart"/></svg>Minha evolução</a>
+    </nav>
+    {% endif %}
+    <div class="side-label">Suplementação</div>
+    <nav class="side-nav">
+      <a href="{% url 'kit' %}" class="{% if secao == 'kit' %}on{% endif %}"><svg class="ico-svg"><use href="#i-capsule"/></svg>Meu kit</a>
+      <a href="{% url 'acompanhamento' %}" class="{% if secao == 'acompanhamento' %}on{% endif %}"><svg class="ico-svg"><use href="#i-spark"/></svg>Acompanhamento IA</a>
+      {% if eu.plano == 1 %}<a href="{% url 'evolucao' %}" class="{% if secao == 'evolucao' %}on{% endif %}"><svg class="ico-svg"><use href="#i-chart"/></svg>Minha evolução</a>{% endif %}
+    </nav>
+    <div class="side-label">Exclusivo</div>
+    <nav class="side-nav">
+      <a href="{% url 'comunidade' %}" class="{% if secao == 'comunidade' %}on{% endif %}"><svg class="ico-svg"><use href="#i-users"/></svg>Comunidade<span class="pill">novo</span></a>
+      <a href="{% url 'conteudos' %}" class="{% if secao == 'conteudos' %}on{% endif %}"><svg class="ico-svg"><use href="#i-book"/></svg>Conteúdos</a>
+      <a href="{% url 'assinatura' %}" class="{% if secao == 'assinatura' %}on{% endif %}"><svg class="ico-svg"><use href="#i-user"/></svg>Minha assinatura</a>
+    </nav>
+    <div class="side-user">
+      {% if eu %}{% avatar eu 40 %}{% endif %}
+      <div class="info"><strong>{{ eu.nome }}</strong><span>Plano {{ eu.plano }} · {% if eu.plano == 1 %}Suplementação{% else %}Especializado{% endif %}</span></div>
+      <a class="out" href="{% url 'sair' %}" title="Sair"><svg class="ico-svg"><use href="#i-out"/></svg></a>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div class="flex items-center gap-2" style="min-width:0">
+        <button class="menu-btn" aria-label="Abrir menu" onclick="document.getElementById('app').classList.add('menu-open')"><svg class="ico-svg"><use href="#i-menu"/></svg></button>
+        <a href="{% url 'painel' %}" class="mobile-logo" style="color:var(--teal-deep)"><svg width="28" height="28"><use href="#dragonfly"/></svg></a>
+        <div class="crumbs"><span class="crumb-brand">L’Équilibre · </span><b>{% block crumb %}Início{% endblock %}</b></div>
+      </div>
+      <div class="topbar-actions">
+        <a href="{% url 'avaliacao' %}?reavaliacao=1" class="btn btn-line btn-sm btn-pill"><svg class="ico-svg" style="width:15px"><use href="#i-refresh"/></svg><span class="hide-m">Nova avaliação</span></a>
+        <button class="icon-btn" title="Notificações"><svg class="ico-svg" style="width:19px"><use href="#i-bell"/></svg><span class="badge-dot"></span></button>
+      </div>
+    </div>
+    <div class="page">{% block page %}{% endblock %}</div>
+  </main>
+</div>
+{% endblock %}

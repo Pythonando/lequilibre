@@ -1,0 +1,39 @@
+{% extends 'app/base_app.html' %}{% load static leq %}
+{% block title %}Assinatura · L’Équilibre{% endblock %}{% block crumb %}Minha assinatura{% endblock %}
+{% block page %}
+<div class="page-head"><div><div class="eyebrow rule" style="color:var(--teal-deep)">Conta</div><h1 class="mt-2">Minha <em>assinatura</em></h1></div></div>
+<div class="dash-grid" style="margin-top:0">
+  <div class="panel span-4" style="align-items:center;text-align:center">
+    <form method="post" action="{% url 'perfil_avatar' %}" enctype="multipart/form-data">{% csrf_token %}
+      <label style="cursor:pointer;display:inline-block;position:relative" title="Trocar foto">{% avatar perfil 110 %}<input type="file" name="avatar" accept="image/*" hidden onchange="this.form.submit()"><span class="av" style="position:absolute;right:0;bottom:0;width:34px;height:34px;background:var(--forest);color:#fff"><svg class="ico-svg" style="width:16px"><use href="#i-image"/></svg></span></label>
+    </form>
+    <h3 class="mt-2" style="font-size:30px">{{ perfil.nome }}</h3>
+    <p class="small muted">{{ perfil.user.email }}</p>
+    <p class="small muted">{% if perfil.idade %}{{ perfil.idade }} anos · {% endif %}{{ perfil.cidade }}</p>
+  </div>
+  <div class="panel span-8">
+    <div class="panel-head"><div><div class="eyebrow">Plano {{ perfil.plano }}</div><h3>{{ perfil.get_plano_display }}</h3></div><span class="tag ok">Ativa</span></div>
+    <div class="kv">
+      <div><span>Mensalidade</span><strong>R$ {{ perfil.valor_mensal|brl }}</strong></div>
+      {% if perfil.plano == 1 %}<div><span>Contrato</span><strong>{{ perfil.periodo_meses }} {{ perfil.periodo_meses|pluralize:"mês,meses" }}</strong></div>{% endif %}
+      <div><span>Forma de pagamento</span><strong>{% if perfil.forma_pagamento == 'pix' %}Pix{% elif perfil.forma_pagamento == 'boleto' %}Boleto{% else %}Cartão •••• 4242{% endif %}</strong></div>
+      <div><span>Membro desde</span><strong>{{ perfil.assinatura_inicio|date:"d/m/Y" }}</strong></div>
+      <div><span>Renovação</span><strong>{{ renovacao|date:"d/m/Y" }}</strong></div>
+      {% if perfil.endereco %}<div><span>Endereço de entrega</span><strong style="max-width:60%">{{ perfil.endereco_completo }}</strong></div>{% endif %}
+    </div>
+    {% if perfil.plano == 2 %}
+    <div class="upper muted mt-4">Serviços contratados</div>
+    <div class="kv mt-1"><div><span>Base de acompanhamento</span><strong>R$ {{ base2|brl }}</strong></div>{% for s in servicos %}<div><span>{{ s.nome }}</span><strong>R$ {{ s.valor|brl }}</strong></div>{% endfor %}</div>
+    {% else %}
+    <div class="upper muted mt-4">Incluso</div>
+    <div class="need-tags mt-2"><span class="tag teal">Kit mensal</span><span class="tag teal">Acompanhamento IA</span><span class="tag teal">Comunidade</span><span class="tag teal">Conteúdos</span><span class="tag teal">Reavaliação mensal</span></div>
+    {% endif %}
+  </div>
+  <div class="panel span-12" style="background:var(--forest);color:#fff;border-color:var(--forest)">
+    <div class="flex between items-center wrap gap-3">
+      <div><div class="eyebrow teal">Trocar de plano</div><h3 class="mt-1" style="font-size:30px">{% if perfil.plano == 1 %}Quer acompanhamento médico próximo?{% else %}Prefere apenas a suplementação?{% endif %}</h3><p class="small mt-1" style="color:rgba(255,255,255,.65)">{% if perfil.plano == 1 %}O Plano 2 inclui consultas, avaliação hormonal e registros de saúde.{% else %}O Plano 1 mantém kit, IA, comunidade e conteúdos por R$ 149/mês.{% endif %}</p></div>
+      <form method="post">{% csrf_token %}<input type="hidden" name="plano" value="{% if perfil.plano == 1 %}2{% else %}1{% endif %}"><button class="btn btn-teal">Mudar para o Plano {% if perfil.plano == 1 %}2{% else %}1{% endif %} <svg class="ico-svg"><use href="#i-arrow"/></svg></button></form>
+    </div>
+  </div>
+</div>
+{% endblock %}

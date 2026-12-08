@@ -1,0 +1,133 @@
+{% extends 'base.html' %}{% load static leq humanize %}
+{% block body %}
+<header class="hero">
+  <div class="hero-bg paris" style="background-image:url('{% static 'img/hero-paris.jpg' %}')"></div>
+  {% include 'componentes/nav.html' with sem_links=True %}
+  <div class="container">
+    <div class="eyebrow rule teal fade-up" style="color:rgba(255,255,255,.85)">L’Équilibre</div>
+    <h1 class="fade-up d1">Saúde<br>hormonal<br>é <em>liberdade</em>.</h1>
+    <p class="lead fade-up d2">Uma plataforma exclusiva para mulheres que querem se sentir bem em todas as fases da vida.</p>
+    <div class="cta fade-up d3">
+      <a href="{% url 'avaliacao' %}" class="btn btn-outline-teal">Começar agora <svg class="ico-svg"><use href="#i-arrow"/></svg></a>
+      <a href="{% url 'entrar' %}" class="btn btn-hero-line">Entrar <svg class="ico-svg"><use href="#i-user"/></svg></a>
+      <a href="{% url 'beneficios' %}" class="btn hide-m" style="color:rgba(255,255,255,.8)">Benefícios</a>
+    </div>
+  </div>
+  <div class="hero-meta"><div class="container">
+    <div class="hero-proof fade-up d4"><div class="avatars">{% for m in membros|slice:":5" %}{% if m.avatar %}<img src="{{ m.avatar.url }}" alt="">{% endif %}{% endfor %}</div><span><b style="color:#fff;font-weight:500">{{ total_membros|intcomma }} mulheres</b> já fazem parte</span></div>
+    <div class="scroll-hint">Role</div>
+  </div></div>
+</header>
+
+<section class="section" id="sobre">
+  <div class="container manifesto">
+    <div class="manifesto-img reveal">
+      <img src="{% static 'img/retrato.jpg' %}" alt="">
+      <div class="badge-float"><div class="upper" style="color:var(--teal-deep)">Climatério & menopausa</div><p class="mt-1 small muted">Mais de 30 milhões de brasileiras vivem essa fase — e a maioria sem acompanhamento.</p></div>
+    </div>
+    <div class="reveal">
+      <div class="eyebrow rule" style="color:var(--teal-deep)">Nossa proposta</div>
+      <h2 class="mt-3">Cuidado contínuo para a mulher que <em>não quer pausar</em> a própria vida.</h2>
+      <p class="mt-3" style="font-family:var(--text-serif);font-size:18px;color:#3c4340">A L’Équilibre une ciência, tecnologia e comunidade para acompanhar a mulher no climatério, na menopausa e além. Uma avaliação inteligente identifica suas necessidades, um kit de suplementação chega até sua casa e uma rede de especialistas e de outras mulheres caminha com você.</p>
+      <div class="quote">“Menopausa não é um fim. É o começo de uma fase que merece ser vivida com energia.”</div>
+      <div class="stats">
+        <div><strong>3 min</strong><span>para sua avaliação</span></div>
+        <div><strong>92%</strong><span>sentem melhora em 90 dias*</span></div>
+        <div><strong>24h</strong><span>acompanhamento por IA</span></div>
+      </div>
+      <p class="xs muted mt-2">*Dado ilustrativo para fins de demonstração.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section-dark" id="como-funciona">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow rule teal">Como funciona</div>
+      <h2>Do primeiro clique ao <em>seu equilíbrio</em>.</h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><span class="n">01</span><h3>Avaliação</h3><p>Responda perguntas sobre seu momento, sintomas e histórico de saúde. Leva cerca de 3 minutos.</p></div>
+      <div class="step reveal"><span class="n">02</span><h3>Análise por IA</h3><p>Nossa inteligência organiza suas respostas, identifica necessidades e indica o plano ideal — sem diagnósticos.</p></div>
+      <div class="step reveal"><span class="n">03</span><h3>Seu kit em casa</h3><p>Suplementação selecionada para você, validada por profissionais e entregue na data que preferir.</p></div>
+      <div class="step reveal"><span class="n">04</span><h3>Evolução mensal</h3><p>Conte como está se sentindo, reavalie seu kit e troque experiências com outras mulheres.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-paper" id="embaixadores">
+  <div class="container">
+    <div class="flex between items-center wrap gap-3" style="margin-bottom:56px">
+      <div class="section-head" style="margin:0">
+        <div class="eyebrow rule" style="color:var(--teal-deep)">Médicos embaixadores</div>
+        <h2>Ciência por trás de <em>cada escolha</em>.</h2>
+        <p>Especialistas em saúde da mulher que orientam nossos protocolos e garantem segurança em cada recomendação.</p>
+      </div>
+      <a href="{% url 'beneficios' %}" class="btn btn-line">Conheça os benefícios <svg class="ico-svg"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="doctors">
+      {% for m in medicos %}
+      <article class="doctor reveal">
+        <div class="photo">{% if m.foto %}<img src="{{ m.foto.url }}" alt="{{ m.nome }}">{% endif %}<span class="crm">{{ m.registro }}</span></div>
+        <h3>{{ m.nome }}</h3>
+        <div class="esp">{{ m.especialidade }}</div>
+        <p class="cit">“{{ m.citacao }}”</p>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container kit-showcase">
+    <div class="reveal">
+      <div class="eyebrow rule" style="color:var(--teal-deep)">O kit L’Équilibre</div>
+      <h2 class="display mt-3">Essenciais para <em>esta fase</em>.</h2>
+      <p class="mt-3" style="font-family:var(--text-serif);font-size:17px;color:var(--muted)">Selecionados a partir da sua avaliação, com dosagens seguras e validação profissional. Todo mês você pode reavaliar e personalizar.</p>
+      <div class="mt-4">
+        {% for p in produtos %}
+        <div class="prod-line"><span class="dot" style="background:{{ p.cor }}">{{ forloop.counter }}</span><div><h4>{{ p.nome }}</h4><p>{{ p.subtitulo }}</p></div></div>
+        {% endfor %}
+      </div>
+      <a href="{% url 'avaliacao' %}" class="btn btn-dark mt-4">Descobrir meu kit <svg class="ico-svg"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="reveal" style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div class="photo-tile" style="grid-column:1/-1;aspect-ratio:16/11"><img src="{% static 'img/produto-pedestal.jpg' %}" alt="Vitamina D L’Équilibre"><span class="cap-txt">Vitamina D · 2000 UI</span></div>
+      <div class="photo-tile" style="aspect-ratio:1"><img src="{% static 'img/produto-caixa.jpg' %}" alt="Caixa do kit" style="object-position:70% 40%"></div>
+      <div class="photo-tile" style="aspect-ratio:1"><img src="{% static 'img/produto-trio.jpg' %}" alt="Frascos L’Équilibre"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-dark" id="relatos">
+  <div class="container">
+    <div class="section-head center center">
+      <div class="eyebrow rule center teal">Relatos</div>
+      <h2>Mulheres que <em>reencontraram</em> o equilíbrio.</h2>
+    </div>
+    <div class="testimonials">
+      {% for d in depoimentos %}
+      <div class="testimonial reveal">
+        <div class="stars">★★★★★</div>
+        <div class="q">“</div>
+        <p>{{ d.texto }}</p>
+        <div class="who">{% if d.foto %}<img src="{{ d.foto.url }}" alt="">{% endif %}<div><strong>{{ d.nome }}, {{ d.idade }}</strong><span>{{ d.cidade }} · membro há {{ d.tempo }}</span></div></div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background:var(--ivory)">
+  <div class="narrow center">
+    <svg width="70" height="70" style="color:var(--teal-deep);margin:0 auto"><use href="#dragonfly"/></svg>
+    <h2 class="display mt-3">Seu equilíbrio começa com <em>uma conversa</em>.</h2>
+    <p class="mt-3 muted" style="font-family:var(--text-serif);font-size:18px">Faça sua avaliação gratuita e descubra o plano ideal para o seu momento.</p>
+    <div class="flex gap-2 mt-4" style="justify-content:center;flex-wrap:wrap">
+      <a href="{% url 'avaliacao' %}" class="btn btn-dark">Começar <svg class="ico-svg"><use href="#i-arrow"/></svg></a>
+      <a href="{% url 'beneficios' %}" class="btn btn-line">Benefícios</a>
+    </div>
+  </div>
+</section>
+{% include 'componentes/footer.html' %}
+{% endblock %}
